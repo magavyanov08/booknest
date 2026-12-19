@@ -54,3 +54,50 @@ python3 -m http.server 8080
 | ![](docs/lab1/screenshots/lighthouse-loan.png) | ![](docs/lab1/screenshots/lighthouse-profile.png) |
 
 Замечание Lighthouse «Touch targets do not have sufficient size» относится к размеру ссылок и кнопок без стилей и будет устранено в ЛР 2 (CSS).
+
+---
+
+## Лабораторная работа 2 — Адаптивная вёрстка и дизайн-токены (CSS3)
+
+Ветка `lab-2/styles`. Структура HTML не менялась, добавлены только классы. Исключение — кнопка ручного переключения темы (доп. задание).
+
+### Структура стилей
+
+| Файл | Содержимое |
+|---|---|
+| `styles/main.css` | Точка входа: каскадные слои `tokens → base → components → layout` |
+| `styles/tokens.css` | 40+ дизайн-токенов: палитра (12), отступы (7), радиусы (3), типографика (8), тени (2), раскладка |
+| `styles/base.css` | Сброс, `box-sizing`, типографика, видимый `:focus-visible`, `prefers-reduced-motion` |
+| `styles/components.css` | Компоненты по БЭМ: шапка, навигация, кнопки, поля форм, карточка, пагинация, таблица и др. |
+| `styles/layout.css` | Раскладка страниц и **все** media queries по ширине (их две) |
+
+### Как выполнены требования
+
+- **Mobile-first.** Всё без media queries — это мобильная версия. Media queries по ширине только две: `48em` (768 px) и `64em` (1024+ px). Ещё две служебные: `prefers-color-scheme` (тема) и `prefers-reduced-motion`.
+- **375 px** — одна колонка; **768 px** — фильтры в 3 колонки, карточки в 2, навигация в строку; **1440 px** — боковая панель фильтров (sticky) и сетка карточек 3 в ряд.
+- **Шапка** — Flexbox с `flex-wrap`, корректно переносится на узком экране.
+- **Каталог** — Grid `repeat(auto-fit, minmax(min(100%, 15rem), 1fr))`: число колонок подбирается без media queries. Карточки в ряду равной высоты, кнопка прижата к низу через `margin-top: auto`.
+- **Футер прижат к низу** — `body` это flex-колонка с `min-height: 100dvh`, у `main` `flex: 1`.
+- **Тёмная тема без дублирования правил.** Каждый цветовой токен задан через `light-dark()`, а тема переключается одним правилом `@media (prefers-color-scheme: dark)`, которое переопределяет только `color-scheme` в `:root`. Компоненты используют только токены, поэтому для тёмной темы не написано ни одного дополнительного правила компонента.
+- **Фокус** виден у всех интерактивных элементов (`:focus-visible`, токен `--focus-ring`). Ошибки полей подсвечиваются через `:user-invalid`, то есть только после взаимодействия с полем.
+- **Запреты соблюдены:** нет `!important`, нет селекторов по id, нет фиксированной ширины контейнеров (центрирование через `padding-inline: max(...)`), отступы между соседями только через `gap`. Проверено stylelint (конфиг `.stylelintrc.json`: `declaration-no-important`, `selector-max-id: 0`).
+- **Нет горизонтальной прокрутки на 320 px** — проверено автоматически на всех четырёх страницах в обеих темах. Таблица истории выдач на узком экране перестраивается в карточки.
+
+### Результаты проверок
+
+- Lighthouse: Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100** (каталог и карточка книги) — отчёты в [`docs/lab2/lighthouse/`](docs/lab2/lighthouse/).
+- W3C HTML Validator: 0 ошибок; stylelint: 0 ошибок.
+
+### Доп. задания
+
+- [x] Ручной переключатель темы с сохранением выбора в `localStorage` (`js/theme.js`). Без JavaScript кнопка скрыта, тема следует системе.
+
+### Скриншоты (каталог: 3 ширины × 2 темы)
+
+| | Светлая | Тёмная |
+|---|---|---|
+| 375 px | ![](docs/lab2/screenshots/index-375-light.png) | ![](docs/lab2/screenshots/index-375-dark.png) |
+| 768 px | ![](docs/lab2/screenshots/index-768-light.png) | ![](docs/lab2/screenshots/index-768-dark.png) |
+| 1440 px | ![](docs/lab2/screenshots/index-1440-light.png) | ![](docs/lab2/screenshots/index-1440-dark.png) |
+
+Скриншоты остальных страниц (карточка книги, форма выдачи, профиль) — в [`docs/lab2/screenshots/`](docs/lab2/screenshots/).
