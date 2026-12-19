@@ -859,3 +859,8 @@
     grid-column: 1 / -1;
   }
 }
+
+.my-books__filter {
+  max-width: 32rem;
+  margin-block-end: var(--space-5);
+}

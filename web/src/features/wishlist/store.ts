@@ -54,6 +54,12 @@ export function removeItem(list: readonly WishItem[], id: number): WishItem[] {
   return list.filter((entry) => entry.id !== id);
 }
 
+export function filterWishlist(list: readonly WishItem[], query: string): readonly WishItem[] {
+  const needle = query.trim().toLocaleLowerCase('ru');
+  if (!needle) return list;
+  return list.filter((item) => `${item.title} ${item.author}`.toLocaleLowerCase('ru').includes(needle));
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {

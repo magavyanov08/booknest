@@ -23,7 +23,7 @@ export function SiteHeader() {
           </li>
           <li>
             <NavLink to="/wishlist">
-              Мой список <Badge value={items.length} label={`В списке: ${items.length}`} />
+              Мои книги <Badge value={items.length} label={`В списке: ${items.length}`} />
             </NavLink>
           </li>
         </ul>
