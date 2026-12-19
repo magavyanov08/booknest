@@ -112,21 +112,18 @@
 
 @media (min-width: 64em) {
   .catalog {
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-    grid-template-areas:
-      "title title"
-      "filters results";
+    grid-template:
+      "title title" auto
+      "filters results" auto
+      "wishlist results" 1fr
+      / var(--sidebar-width) minmax(0, 1fr);
     align-items: start;
   }
 
   .catalog__title { grid-area: title; }
   .catalog__results { grid-area: results; }
-
-  .catalog__filters {
-    grid-area: filters;
-    position: sticky;
-    top: var(--space-4);
-  }
+  .catalog__filters { grid-area: filters; }
+  .catalog__wishlist { grid-area: wishlist; }
 
   .filters__form {
     display: flex;

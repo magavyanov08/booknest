@@ -13,6 +13,13 @@
   --color-focus: light-dark(#1f5fbf, #8ab4ff);
   --color-danger: light-dark(#b3261e, #ff8a80);
   --color-success: light-dark(#2e7d32, #81c995);
+  --color-highlight: light-dark(#ffe58a, #6b5a12);
+  --color-cover-text: #fff;
+  --genre-classic: #7a2e3b;
+  --genre-sci-fi: #2f4858;
+  --genre-fantasy: #3e6b3a;
+  --genre-dystopia: #a33b20;
+  --genre-detective: #5b4a2f;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
