@@ -1,0 +1,9 @@
+/* Точка входа стилей. Порядок слоёв задаёт каскад явно,
+   поэтому специфичность не нужно «перебивать».
+   layout идёт последним: правила раскладки из media queries уточняют компоненты. */
+@layer tokens, base, components, layout;
+
+@import url("tokens.css") layer(tokens);
+@import url("base.css") layer(base);
+@import url("layout.css") layer(layout);
+@import url("components.css") layer(components);
