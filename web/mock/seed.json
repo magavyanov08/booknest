@@ -1,0 +1,654 @@
+{
+  "authors": [
+    {
+      "id": 1,
+      "name": "Михаил Булгаков"
+    },
+    {
+      "id": 2,
+      "name": "Фёдор Достоевский"
+    },
+    {
+      "id": 3,
+      "name": "Лев Толстой"
+    },
+    {
+      "id": 4,
+      "name": "Александр Пушкин"
+    },
+    {
+      "id": 5,
+      "name": "Николай Гоголь"
+    },
+    {
+      "id": 6,
+      "name": "Иван Тургенев"
+    },
+    {
+      "id": 7,
+      "name": "Джейн Остин"
+    },
+    {
+      "id": 8,
+      "name": "Фрэнк Герберт"
+    },
+    {
+      "id": 9,
+      "name": "Станислав Лем"
+    },
+    {
+      "id": 10,
+      "name": "Аркадий и Борис Стругацкие"
+    },
+    {
+      "id": 11,
+      "name": "Айзек Азимов"
+    },
+    {
+      "id": 12,
+      "name": "Лю Цысинь"
+    },
+    {
+      "id": 13,
+      "name": "Энди Вейер"
+    },
+    {
+      "id": 14,
+      "name": "Уильям Гибсон"
+    },
+    {
+      "id": 15,
+      "name": "Джон Р. Р. Толкин"
+    },
+    {
+      "id": 16,
+      "name": "Урсула Ле Гуин"
+    },
+    {
+      "id": 17,
+      "name": "Патрик Ротфусс"
+    },
+    {
+      "id": 18,
+      "name": "Джордж Мартин"
+    },
+    {
+      "id": 19,
+      "name": "Нил Гейман"
+    },
+    {
+      "id": 20,
+      "name": "Анджей Сапковский"
+    },
+    {
+      "id": 21,
+      "name": "Клайв С. Льюис"
+    },
+    {
+      "id": 22,
+      "name": "Джордж Оруэлл"
+    },
+    {
+      "id": 23,
+      "name": "Олдос Хаксли"
+    },
+    {
+      "id": 24,
+      "name": "Рэй Брэдбери"
+    },
+    {
+      "id": 25,
+      "name": "Евгений Замятин"
+    },
+    {
+      "id": 26,
+      "name": "Маргарет Этвуд"
+    },
+    {
+      "id": 27,
+      "name": "Энтони Бёрджесс"
+    },
+    {
+      "id": 28,
+      "name": "Артур Конан Дойл"
+    },
+    {
+      "id": 29,
+      "name": "Агата Кристи"
+    },
+    {
+      "id": 30,
+      "name": "Умберто Эко"
+    },
+    {
+      "id": 31,
+      "name": "Борис Акунин"
+    },
+    {
+      "id": 32,
+      "name": "Стиг Ларссон"
+    }
+  ],
+  "books": [
+    {
+      "id": 1,
+      "title": "Мастер и Маргарита",
+      "isbn": "9785000000373",
+      "year": 1967,
+      "genre": "classic",
+      "author_id": 1,
+      "pages": 370,
+      "copies_total": 3,
+      "copies_available": 2,
+      "rating": 4.9,
+      "description": "Воланд со свитой приезжает в Москву 1930-х, а Мастер пишет роман о Понтии Пилате."
+    },
+    {
+      "id": 2,
+      "title": "Преступление и наказание",
+      "isbn": "9785000000748",
+      "year": 1866,
+      "genre": "classic",
+      "author_id": 2,
+      "pages": 270,
+      "copies_total": 1,
+      "copies_available": 0,
+      "rating": 4.7,
+      "description": "Студент Раскольников проверяет свою теорию о «право имеющих» и расплачивается за неё."
+    },
+    {
+      "id": 3,
+      "title": "Идиот",
+      "isbn": "9785000001110",
+      "year": 1869,
+      "genre": "classic",
+      "author_id": 2,
+      "pages": 640,
+      "copies_total": 1,
+      "copies_available": 1,
+      "rating": 4.6,
+      "description": "Князь Мышкин, человек безусловной доброты, попадает в мир страстей и расчёта."
+    },
+    {
+      "id": 4,
+      "title": "Война и мир",
+      "isbn": "9785000001486",
+      "year": 1869,
+      "genre": "classic",
+      "author_id": 3,
+      "pages": 220,
+      "copies_total": 2,
+      "copies_available": 1,
+      "rating": 4.8,
+      "description": "Эпопея о русском обществе в эпоху наполеоновских войн."
+    },
+    {
+      "id": 5,
+      "title": "Анна Каренина",
+      "isbn": "9785000001851",
+      "year": 1878,
+      "genre": "classic",
+      "author_id": 3,
+      "pages": 710,
+      "copies_total": 4,
+      "copies_available": 0,
+      "rating": 4.6,
+      "description": "История любви, бросающей вызов светским условностям."
+    },
+    {
+      "id": 6,
+      "title": "Евгений Онегин",
+      "isbn": "9785000002223",
+      "year": 1833,
+      "genre": "classic",
+      "author_id": 4,
+      "pages": 480,
+      "copies_total": 1,
+      "copies_available": 1,
+      "rating": 4.5,
+      "description": "Роман в стихах о скучающем петербургском денди и Татьяне Лариной."
+    },
+    {
+      "id": 7,
+      "title": "Мёртвые души",
+      "isbn": "9785000002599",
+      "year": 1842,
+      "genre": "classic",
+      "author_id": 5,
+      "pages": 250,
+      "copies_total": 4,
+      "copies_available": 1,
+      "rating": 4.4,
+      "description": "Чичиков скупает умершие души крепостных, путешествуя по губернии."
+    },
+    {
+      "id": 8,
+      "title": "Отцы и дети",
+      "isbn": "9785000002964",
+      "year": 1862,
+      "genre": "classic",
+      "author_id": 6,
+      "pages": 250,
+      "copies_total": 2,
+      "copies_available": 2,
+      "rating": 4.2,
+      "description": "Конфликт поколений и нигилист Базаров."
+    },
+    {
+      "id": 9,
+      "title": "Гордость и предубеждение",
+      "isbn": "9785000003336",
+      "year": 1813,
+      "genre": "classic",
+      "author_id": 7,
+      "pages": 460,
+      "copies_total": 1,
+      "copies_available": 0,
+      "rating": 4.5,
+      "description": "Элизабет Беннет и мистер Дарси преодолевают взаимные предубеждения."
+    },
+    {
+      "id": 10,
+      "title": "Дюна",
+      "isbn": "9785000003701",
+      "year": 1965,
+      "genre": "sci-fi",
+      "author_id": 8,
+      "pages": 890,
+      "copies_total": 1,
+      "copies_available": 1,
+      "rating": 4.8,
+      "description": "Пол Атрейдес на пустынной планете Арракис, источнике пряности."
+    },
+    {
+      "id": 11,
+      "title": "Солярис",
+      "isbn": "9785000004074",
+      "year": 1961,
+      "genre": "sci-fi",
+      "author_id": 9,
+      "pages": 710,
+      "copies_total": 3,
+      "copies_available": 1,
+      "rating": 4.6,
+      "description": "Учёные на станции у мыслящего океана сталкиваются с материализованными воспоминаниями."
+    },
+    {
+      "id": 12,
+      "title": "Пикник на обочине",
+      "isbn": "9785000004449",
+      "year": 1972,
+      "genre": "sci-fi",
+      "author_id": 10,
+      "pages": 570,
+      "copies_total": 1,
+      "copies_available": 0,
+      "rating": 4.7,
+      "description": "Сталкер Рэдрик Шухарт ходит в Зону за артефактами пришельцев."
+    },
+    {
+      "id": 13,
+      "title": "Трудно быть богом",
+      "isbn": "9785000004814",
+      "year": 1964,
+      "genre": "sci-fi",
+      "author_id": 10,
+      "pages": 310,
+      "copies_total": 2,
+      "copies_available": 1,
+      "rating": 4.6,
+      "description": "Земной историк в роли благородного дона наблюдает средневековый мир."
+    },
+    {
+      "id": 14,
+      "title": "Основание",
+      "isbn": "9785000005187",
+      "year": 1951,
+      "genre": "sci-fi",
+      "author_id": 11,
+      "pages": 300,
+      "copies_total": 3,
+      "copies_available": 3,
+      "rating": 4.5,
+      "description": "Психоисторик Хари Селдон пытается сократить тёмные века галактики."
+    },
+    {
+      "id": 15,
+      "title": "Я, робот",
+      "isbn": "9785000005552",
+      "year": 1950,
+      "genre": "sci-fi",
+      "author_id": 11,
+      "pages": 900,
+      "copies_total": 1,
+      "copies_available": 1,
+      "rating": 4.3,
+      "description": "Рассказы о трёх законах робототехники и их неожиданных следствиях."
+    },
+    {
+      "id": 16,
+      "title": "Задача трёх тел",
+      "isbn": "9785000005927",
+      "year": 2008,
+      "genre": "sci-fi",
+      "author_id": 12,
+      "pages": 810,
+      "copies_total": 2,
+      "copies_available": 0,
+      "rating": 4.4,
+      "description": "Первый контакт человечества с цивилизацией трёх солнц."
+    },
+    {
+      "id": 17,
+      "title": "Марсианин",
+      "isbn": "9785000006290",
+      "year": 2011,
+      "genre": "sci-fi",
+      "author_id": 13,
+      "pages": 580,
+      "copies_total": 4,
+      "copies_available": 4,
+      "rating": 4.6,
+      "description": "Астронавт выживает на Марсе с помощью инженерной смекалки."
+    },
+    {
+      "id": 18,
+      "title": "Нейромант",
+      "isbn": "9785000006665",
+      "year": 1984,
+      "genre": "sci-fi",
+      "author_id": 14,
+      "pages": 640,
+      "copies_total": 4,
+      "copies_available": 3,
+      "rating": 4.1,
+      "description": "Хакер Кейс получает последний шанс в киберпространстве."
+    },
+    {
+      "id": 19,
+      "title": "Хоббит, или Туда и обратно",
+      "isbn": "9785000007037",
+      "year": 1937,
+      "genre": "fantasy",
+      "author_id": 15,
+      "pages": 410,
+      "copies_total": 2,
+      "copies_available": 1,
+      "rating": 4.7,
+      "description": "Хоббит Бильбо отправляется с гномами за сокровищем дракона."
+    },
+    {
+      "id": 20,
+      "title": "Братство Кольца",
+      "isbn": "9785000007402",
+      "year": 1954,
+      "genre": "fantasy",
+      "author_id": 15,
+      "pages": 560,
+      "copies_total": 1,
+      "copies_available": 0,
+      "rating": 4.8,
+      "description": "Фродо начинает путь, чтобы уничтожить Кольцо Всевластья."
+    },
+    {
+      "id": 21,
+      "title": "Волшебник Земноморья",
+      "isbn": "9785000007778",
+      "year": 1968,
+      "genre": "fantasy",
+      "author_id": 16,
+      "pages": 610,
+      "copies_total": 4,
+      "copies_available": 4,
+      "rating": 4.4,
+      "description": "Юный волшебник Гед учится цене истинных имён."
+    },
+    {
+      "id": 22,
+      "title": "Имя ветра",
+      "isbn": "9785000008140",
+      "year": 2007,
+      "genre": "fantasy",
+      "author_id": 17,
+      "pages": 270,
+      "copies_total": 3,
+      "copies_available": 1,
+      "rating": 4.6,
+      "description": "Квоут рассказывает историю своей жизни трактирщику и летописцу."
+    },
+    {
+      "id": 23,
+      "title": "Игра престолов",
+      "isbn": "9785000008515",
+      "year": 1996,
+      "genre": "fantasy",
+      "author_id": 18,
+      "pages": 390,
+      "copies_total": 4,
+      "copies_available": 0,
+      "rating": 4.5,
+      "description": "Знатные дома Вестероса борются за Железный трон."
+    },
+    {
+      "id": 24,
+      "title": "Американские боги",
+      "isbn": "9785000008881",
+      "year": 2001,
+      "genre": "fantasy",
+      "author_id": 19,
+      "pages": 370,
+      "copies_total": 3,
+      "copies_available": 2,
+      "rating": 4.2,
+      "description": "Старые боги переселенцев против новых богов Америки."
+    },
+    {
+      "id": 25,
+      "title": "Последнее желание",
+      "isbn": "9785000009253",
+      "year": 1993,
+      "genre": "fantasy",
+      "author_id": 20,
+      "pages": 230,
+      "copies_total": 4,
+      "copies_available": 1,
+      "rating": 4.5,
+      "description": "Ведьмак Геральт и истории, переосмысляющие сказки."
+    },
+    {
+      "id": 26,
+      "title": "Хроники Нарнии",
+      "isbn": "9785000009628",
+      "year": 1950,
+      "genre": "fantasy",
+      "author_id": 21,
+      "pages": 610,
+      "copies_total": 3,
+      "copies_available": 3,
+      "rating": 4.3,
+      "description": "Дети попадают в волшебную страну Нарнию."
+    },
+    {
+      "id": 27,
+      "title": "1984",
+      "isbn": "9785000009994",
+      "year": 1949,
+      "genre": "dystopia",
+      "author_id": 22,
+      "pages": 810,
+      "copies_total": 3,
+      "copies_available": 3,
+      "rating": 4.8,
+      "description": "Уинстон Смит в государстве Большого Брата."
+    },
+    {
+      "id": 28,
+      "title": "Скотный двор",
+      "isbn": "9785000010365",
+      "year": 1945,
+      "genre": "dystopia",
+      "author_id": 22,
+      "pages": 260,
+      "copies_total": 4,
+      "copies_available": 1,
+      "rating": 4.5,
+      "description": "Сатирическая притча о революции на ферме."
+    },
+    {
+      "id": 29,
+      "title": "О дивный новый мир",
+      "isbn": "9785000010730",
+      "year": 1932,
+      "genre": "dystopia",
+      "author_id": 23,
+      "pages": 780,
+      "copies_total": 3,
+      "copies_available": 0,
+      "rating": 4.5,
+      "description": "Общество потребления, построенное на генной инженерии и соме."
+    },
+    {
+      "id": 30,
+      "title": "451° по Фаренгейту",
+      "isbn": "9785000011102",
+      "year": 1953,
+      "genre": "dystopia",
+      "author_id": 24,
+      "pages": 250,
+      "copies_total": 1,
+      "copies_available": 1,
+      "rating": 4.6,
+      "description": "Пожарный, который сжигает книги, начинает их читать."
+    },
+    {
+      "id": 31,
+      "title": "Мы",
+      "isbn": "9785000011478",
+      "year": 1924,
+      "genre": "dystopia",
+      "author_id": 25,
+      "pages": 540,
+      "copies_total": 4,
+      "copies_available": 4,
+      "rating": 4.4,
+      "description": "Дневник строителя Интеграла в Едином Государстве."
+    },
+    {
+      "id": 32,
+      "title": "Рассказ служанки",
+      "isbn": "9785000011843",
+      "year": 1985,
+      "genre": "dystopia",
+      "author_id": 26,
+      "pages": 200,
+      "copies_total": 3,
+      "copies_available": 0,
+      "rating": 4.3,
+      "description": "Женщина в теократическом Галаада вспоминает прежнюю жизнь."
+    },
+    {
+      "id": 33,
+      "title": "Заводной апельсин",
+      "isbn": "9785000012215",
+      "year": 1962,
+      "genre": "dystopia",
+      "author_id": 27,
+      "pages": 630,
+      "copies_total": 4,
+      "copies_available": 2,
+      "rating": 4.1,
+      "description": "Алекс и эксперимент по «исправлению» насилия."
+    },
+    {
+      "id": 34,
+      "title": "Этюд в багровых тонах",
+      "isbn": "9785000012581",
+      "year": 1887,
+      "genre": "detective",
+      "author_id": 28,
+      "pages": 810,
+      "copies_total": 1,
+      "copies_available": 1,
+      "rating": 4.5,
+      "description": "Первое дело Шерлока Холмса и доктора Ватсона."
+    },
+    {
+      "id": 35,
+      "title": "Собака Баскервилей",
+      "isbn": "9785000012956",
+      "year": 1902,
+      "genre": "detective",
+      "author_id": 28,
+      "pages": 540,
+      "copies_total": 2,
+      "copies_available": 1,
+      "rating": 4.7,
+      "description": "Холмс расследует легенду о проклятии рода Баскервилей."
+    },
+    {
+      "id": 36,
+      "title": "Убийство в «Восточном экспрессе»",
+      "isbn": "9785000013328",
+      "year": 1934,
+      "genre": "detective",
+      "author_id": 29,
+      "pages": 680,
+      "copies_total": 2,
+      "copies_available": 0,
+      "rating": 4.6,
+      "description": "Эркюль Пуаро в поезде, застрявшем в снегах."
+    },
+    {
+      "id": 37,
+      "title": "Десять негритят",
+      "isbn": "9785000013694",
+      "year": 1939,
+      "genre": "detective",
+      "author_id": 29,
+      "pages": 810,
+      "copies_total": 4,
+      "copies_available": 1,
+      "rating": 4.8,
+      "description": "Десять гостей на острове и считалка, которая сбывается."
+    },
+    {
+      "id": 38,
+      "title": "Имя розы",
+      "isbn": "9785000014066",
+      "year": 1980,
+      "genre": "detective",
+      "author_id": 30,
+      "pages": 750,
+      "copies_total": 2,
+      "copies_available": 2,
+      "rating": 4.5,
+      "description": "Монах Вильгельм расследует смерти в средневековом аббатстве."
+    },
+    {
+      "id": 39,
+      "title": "Азазель",
+      "isbn": "9785000014431",
+      "year": 1998,
+      "genre": "detective",
+      "author_id": 31,
+      "pages": 350,
+      "copies_total": 3,
+      "copies_available": 2,
+      "rating": 4.3,
+      "description": "Первое дело Эраста Фандорина."
+    },
+    {
+      "id": 40,
+      "title": "Девушка с татуировкой дракона",
+      "isbn": "9785000014806",
+      "year": 2005,
+      "genre": "detective",
+      "author_id": 32,
+      "pages": 710,
+      "copies_total": 3,
+      "copies_available": 0,
+      "rating": 4.2,
+      "description": "Журналист и хакерша ищут пропавшую сорок лет назад девушку."
+    }
+  ]
+}

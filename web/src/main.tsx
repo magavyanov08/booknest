@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './styles/main.css';
-import { App } from './App';
+import './app/styles/main.css';
+import { App } from './app/App';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Не найден элемент #root');
