@@ -1,0 +1,55 @@
+ANALYZE
+Запрос А: страница каталога, сначала новые
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Limit (actual time=17.128..19.508 rows=20 loops=1)
+   Buffers: shared hit=1973
+   ->  Gather Merge (actual time=17.116..19.502 rows=60 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1973
+         ->  Sort (actual time=14.427..14.430 rows=60 loops=2)
+               Sort Key: year DESC, title
+               Sort Method: top-N heapsort  Memory: 40kB
+               Buffers: shared hit=1973
+               Worker 0:  Sort Method: top-N heapsort  Memory: 35kB
+               ->  Parallel Seq Scan on books (actual time=0.013..7.174 rows=50015 loops=2)
+                     Buffers: shared hit=1924
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.239 ms
+ Execution Time: 19.539 ms
+(17 rows)
+
+Запрос Б: поиск подстроки в названии
+                          QUERY PLAN                          
+--------------------------------------------------------------
+ Seq Scan on books (actual time=4.122..94.213 rows=1 loops=1)
+   Filter: ((title)::text ~~* '%номер 4242 %'::text)
+   Rows Removed by Filter: 100029
+   Buffers: shared hit=1924
+ Planning Time: 0.173 ms
+ Execution Time: 94.227 ms
+(6 rows)
+
+Запрос В: просроченные выдачи
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=1.635..1.747 rows=2006 loops=1)
+   Sort Key: due_at
+   Sort Method: quicksort  Memory: 158kB
+   Buffers: shared hit=843
+   ->  Bitmap Heap Scan on loans (actual time=0.200..1.347 rows=2006 loops=1)
+         Recheck Cond: (returned_at IS NULL)
+         Filter: (due_at < CURRENT_DATE)
+         Rows Removed by Filter: 6
+         Heap Blocks: exact=834
+         Buffers: shared hit=843
+         ->  Bitmap Index Scan on loans_one_active_per_reader_and_book (actual time=0.104..0.104 rows=2012 loops=1)
+               Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=41
+ Planning Time: 0.203 ms
+ Execution Time: 1.845 ms
+(16 rows)
+

@@ -1,0 +1,50 @@
+Запрос А: страница каталога, сначала новые
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Limit (actual time=0.122..0.151 rows=20 loops=1)
+   Buffers: shared hit=60 read=3
+   ->  Index Scan using books_year_title_idx on books (actual time=0.055..0.147 rows=60 loops=1)
+         Buffers: shared hit=60 read=3
+ Planning:
+   Buffers: shared hit=199 read=1
+ Planning Time: 0.498 ms
+ Execution Time: 0.170 ms
+(8 rows)
+
+Запрос Б: поиск подстроки в названии
+                                        QUERY PLAN                                         
+-------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on books (actual time=2.033..2.033 rows=1 loops=1)
+   Recheck Cond: ((title)::text ~~* '%номер 4242 %'::text)
+   Heap Blocks: exact=1
+   Buffers: shared hit=147
+   ->  Bitmap Index Scan on books_title_trgm_idx (actual time=2.017..2.018 rows=1 loops=1)
+         Index Cond: ((title)::text ~~* '%номер 4242 %'::text)
+         Buffers: shared hit=146
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.597 ms
+ Execution Time: 2.074 ms
+(11 rows)
+
+Запрос В: просроченные выдачи
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=1.944..2.084 rows=2006 loops=1)
+   Sort Key: due_at
+   Sort Method: quicksort  Memory: 158kB
+   Buffers: shared hit=846
+   ->  Bitmap Heap Scan on loans (actual time=0.248..1.646 rows=2006 loops=1)
+         Recheck Cond: (returned_at IS NULL)
+         Filter: (due_at < CURRENT_DATE)
+         Rows Removed by Filter: 6
+         Heap Blocks: exact=834
+         Buffers: shared hit=843
+         ->  Bitmap Index Scan on loans_one_active_per_reader_and_book (actual time=0.144..0.144 rows=2012 loops=1)
+               Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=84
+ Planning Time: 0.176 ms
+ Execution Time: 2.190 ms
+(16 rows)
+
