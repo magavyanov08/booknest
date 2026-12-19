@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Книга — BookNest</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/details.js" type="module"></script>
+  <link rel="preconnect" href="https://openlibrary.org">
+  <link rel="preconnect" href="https://covers.openlibrary.org">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Подробная информация о книге из Open Library: описание, авторы, рейтинг и темы.">
+</head>
+<body class="page">
+  <header class="site-header">
+    <p class="site-header__logo"><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <ul class="site-nav__list">
+        <li><a href="index.html">Каталог</a></li>
+        <li><a href="book.html">Книга недели</a></li>
+        <li><a href="loan.html">Оформить выдачу</a></li>
+        <li><a href="profile.html">Мой профиль</a></li>
+        <li><a href="index.html#my-list">Мой список <span class="badge" data-role="wishlist-count">0</span></a></li>
+      </ul>
+    </nav>
+    <button type="button" class="theme-toggle" aria-pressed="false" hidden>Тёмная тема</button>
+  </header>
+
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <ol class="breadcrumbs__list">
+      <li><a href="index.html">Каталог</a></li>
+      <li><a href="#" aria-current="page" data-role="crumb">Книга</a></li>
+    </ol>
+  </nav>
+
+  <main class="page__main book-page">
+    <div class="state state--loading" data-state="loading" aria-busy="true">
+      <p class="visually-hidden">Загрузка информации о книге…</p>
+      <div class="book book--skeleton" aria-hidden="true">
+        <div class="card card--skeleton book__cover"></div>
+        <div class="card card--skeleton"></div>
+      </div>
+    </div>
+
+    <article class="book" data-state="success" hidden>
+      <header class="book__header">
+        <h1 data-role="title">Книга</h1>
+        <p data-role="authors"></p>
+      </header>
+      <div class="book__cover" data-role="cover"></div>
+      <section class="book__section book__section--specs" aria-labelledby="specs-title">
+        <h2 id="specs-title">Характеристики</h2>
+        <dl class="details" data-role="specs"></dl>
+        <p class="form__actions">
+          <button type="button" class="button" data-action="toggle-wish" aria-pressed="false">Хочу прочитать</button>
+          <a class="button button--ghost" data-role="source" href="https://openlibrary.org" rel="noopener">Открыть в Open Library</a>
+        </p>
+      </section>
+      <section class="book__section book__section--about" aria-labelledby="about-title">
+        <h2 id="about-title">О книге</h2>
+        <p data-role="description"></p>
+      </section>
+      <section class="book__section book__section--reviews" aria-labelledby="subjects-title">
+        <h2 id="subjects-title">Темы</h2>
+        <ul class="tags" data-role="subjects"></ul>
+      </section>
+    </article>
+
+    <div class="state empty-state empty-state--error" data-state="error" role="alert" hidden>
+      <h1 class="empty-state__title" data-role="error-title">Ошибка</h1>
+      <p data-role="error-text">Не удалось загрузить данные.</p>
+      <p class="form__actions form__actions--center">
+        <button type="button" class="button" data-action="retry">Повторить</button>
+        <a class="button button--ghost" href="index.html">Вернуться в каталог</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
+    <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
+  </footer>
+</body>
+</html>
