@@ -1,7 +1,7 @@
 const DEFAULT_BASE_URL = 'https://openlibrary.org';
 const BROKEN_BASE_URL = 'https://openlibrary.org/this-endpoint-does-not-exist';
 const CACHE_TTL_MS = 60_000;
-const RETRY_DELAY_MS = 800;
+const RETRY_DELAY_MS = 1000;
 
 export const BASE_URL = new URLSearchParams(location.search).get('api') === 'broken'
   ? BROKEN_BASE_URL

@@ -88,20 +88,18 @@
             <label for="review-title">Заголовок</label>
             <input type="text" id="review-title" name="title" required minlength="3" maxlength="80">
           </p>
-          <p class="field">
-            <label for="review-rating">Оценка</label>
-            <select id="review-rating" name="rating" required>
-              <option value="">Выберите оценку</option>
-              <option value="5">5 — отлично</option>
-              <option value="4">4 — хорошо</option>
-              <option value="3">3 — нормально</option>
-              <option value="2">2 — слабо</option>
-              <option value="1">1 — плохо</option>
-            </select>
-          </p>
+          <fieldset class="rating">
+            <legend>Оценка</legend>
+            <p class="field field--check"><input type="radio" id="rating-5" name="rating" value="5" required><label for="rating-5">5 — отлично</label></p>
+            <p class="field field--check"><input type="radio" id="rating-4" name="rating" value="4"><label for="rating-4">4 — хорошо</label></p>
+            <p class="field field--check"><input type="radio" id="rating-3" name="rating" value="3"><label for="rating-3">3 — нормально</label></p>
+            <p class="field field--check"><input type="radio" id="rating-2" name="rating" value="2"><label for="rating-2">2 — слабо</label></p>
+            <p class="field field--check"><input type="radio" id="rating-1" name="rating" value="1"><label for="rating-1">1 — плохо</label></p>
+          </fieldset>
           <p class="field">
             <label for="review-text">Текст отзыва</label>
-            <textarea id="review-text" name="text" rows="5" required minlength="20" maxlength="2000"></textarea>
+            <textarea id="review-text" name="text" rows="5" required minlength="20" maxlength="1000" aria-describedby="review-text-hint"></textarea>
+            <small class="field__hint" id="review-text-hint">От 20 до 1000 символов</small>
           </p>
           <p class="form__actions"><button type="submit" class="button">Опубликовать отзыв</button></p>
         </form>
@@ -112,22 +110,32 @@
       <h2 id="similar-title">Похожие книги</h2>
       <ul class="similar__list">
         <li>
-          <a class="similar__link" href="book.html">
+          <article class="similar__item">
             <img src="assets/covers/idiot.svg" alt="" width="80" height="120">
-            Идиот — Фёдор Достоевский
-          </a>
+            <h3 class="similar__title"><a class="similar__link" href="book.html">Идиот</a></h3>
+            <p class="similar__meta">Фёдор Достоевский, <time datetime="1869">1869</time></p>
+          </article>
         </li>
         <li>
-          <a class="similar__link" href="book.html">
+          <article class="similar__item">
             <img src="assets/covers/fahrenheit.svg" alt="" width="80" height="120">
-            451° по Фаренгейту — Рэй Брэдбери
-          </a>
+            <h3 class="similar__title"><a class="similar__link" href="book.html">451° по Фаренгейту</a></h3>
+            <p class="similar__meta">Рэй Брэдбери, <time datetime="1953">1953</time></p>
+          </article>
         </li>
         <li>
-          <a class="similar__link" href="book.html">
+          <article class="similar__item">
             <img src="assets/covers/prestuplenie.svg" alt="" width="80" height="120">
-            Преступление и наказание — Фёдор Достоевский
-          </a>
+            <h3 class="similar__title"><a class="similar__link" href="book.html">Преступление и наказание</a></h3>
+            <p class="similar__meta">Фёдор Достоевский, <time datetime="1866">1866</time></p>
+          </article>
+        </li>
+        <li>
+          <article class="similar__item">
+            <img src="assets/covers/1984.svg" alt="" width="80" height="120">
+            <h3 class="similar__title"><a class="similar__link" href="book.html">1984</a></h3>
+            <p class="similar__meta">Джордж Оруэлл, <time datetime="1949">1949</time></p>
+          </article>
         </li>
       </ul>
     </aside>
