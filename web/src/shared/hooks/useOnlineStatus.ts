@@ -9,6 +9,6 @@ function subscribe(callback: () => void) {
   };
 }
 
-export function useOnline(): boolean {
+export function useOnlineStatus(): boolean {
   return useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
 }

@@ -4,7 +4,7 @@ import { useBook } from '../features/books/hooks/useBook';
 import { parseBookId } from '../features/books/lib';
 import { useAuth } from '../features/auth/useAuth';
 import { useWishlist } from '../features/wishlist/store';
-import { useOnline } from '../shared/hooks/useOnline';
+import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 import { describeError } from '../shared/lib/errors';
 import { Button } from '../shared/ui/Button';
 import { ErrorBox } from '../shared/ui/ErrorBox';
@@ -16,7 +16,7 @@ export function BookPage() {
   const { data: book, isLoading, error, reload } = useBook(id);
   const { user } = useAuth();
   const wishlist = useWishlist();
-  const online = useOnline();
+  const online = useOnlineStatus();
 
   if (id === null || error?.status === 404) {
     return <NotFoundPage title="Книга не найдена" text="Такой книги нет в каталоге — возможно, её удалили." />;

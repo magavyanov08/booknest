@@ -5,7 +5,7 @@ import { toFormValues, toInput, toPatch, type BookFormField, type BookFormValues
 import { useAuthors } from '../features/books/hooks/useAuthors';
 import { useBook } from '../features/books/hooks/useBook';
 import { parseBookId } from '../features/books/lib';
-import { useOnline } from '../shared/hooks/useOnline';
+import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 import { describeError } from '../shared/lib/errors';
 import { Button } from '../shared/ui/Button';
 import { ErrorBox } from '../shared/ui/ErrorBox';
@@ -21,7 +21,7 @@ export function BookFormPage() {
   const book = useBook(id);
   const authors = useAuthors();
   const navigate = useNavigate();
-  const online = useOnline();
+  const online = useOnlineStatus();
 
   if (mode === 'edit' && (id === null || book.error?.status === 404)) {
     return <NotFoundPage title="Книга не найдена" text="Нельзя отредактировать книгу, которой нет в каталоге." />;

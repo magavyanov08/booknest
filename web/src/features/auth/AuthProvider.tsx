@@ -1,15 +1,14 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { setAccessToken } from '../../shared/api/client';
-import { useStoredState } from '../../shared/hooks/useStoredState';
+import { useLocalStorage } from '../../shared/hooks/useLocalStorage';
 import { AuthContext, type User } from './AuthContext';
 
-const sanitizeUser = (value: unknown): User | null =>
-  typeof value === 'object' && value !== null && 'name' in value && typeof value.name === 'string' && value.name.trim()
-    ? { name: value.name.trim() }
-    : null;
+const isUser = (value: unknown): value is User | null =>
+  value === null ||
+  (typeof value === 'object' && 'name' in value && typeof value.name === 'string' && value.name.trim().length > 0);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useStoredState<User | null>('booknest:user', sanitizeUser);
+  const [user, setUser] = useLocalStorage<User | null>('booknest:user', null, isUser);
 
   useEffect(() => {
     setAccessToken(user ? `stub-${encodeURIComponent(user.name)}` : null);

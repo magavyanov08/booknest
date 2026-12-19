@@ -7,12 +7,12 @@ import { INITIAL_QUERY, paramsToQuery, queryToParams, SEARCH_DELAY_MS } from '..
 import type { Book, BookQuery } from '../features/books/types';
 import { useWishlist } from '../features/wishlist/store';
 import { useDebounce } from '../shared/hooks/useDebounce';
-import { useOnline } from '../shared/hooks/useOnline';
+import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = useMemo(() => paramsToQuery(searchParams), [searchParams]);
-  const online = useOnline();
+  const online = useOnlineStatus();
   const wishlist = useWishlist();
 
   const debouncedQ = useDebounce(query.q, SEARCH_DELAY_MS);
