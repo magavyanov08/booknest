@@ -1,4 +1,5 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { setAccessToken } from '../../shared/api/client';
 import { useStoredState } from '../../shared/hooks/useStoredState';
 import { AuthContext, type User } from './AuthContext';
 
@@ -9,6 +10,10 @@ const sanitizeUser = (value: unknown): User | null =>
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useStoredState<User | null>('booknest:user', sanitizeUser);
+
+  useEffect(() => {
+    setAccessToken(user ? `stub-${encodeURIComponent(user.name)}` : null);
+  }, [user]);
 
   const value = useMemo(
     () => ({

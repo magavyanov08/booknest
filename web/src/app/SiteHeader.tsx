@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import { UserMenu } from '../features/auth/UserMenu';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
 import { useWishlist } from '../features/wishlist/store';
@@ -8,19 +9,22 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <p className="site-header__logo">
-        <a href="./">BookNest</a> — книжный клуб университета
+        <NavLink to="/books">BookNest</NavLink> — книжный клуб университета
       </p>
       <nav className="site-nav" aria-label="Основная навигация">
         <ul className="site-nav__list">
           <li>
-            <a href="./" aria-current="page">
+            <NavLink to="/books" end>
               Каталог
-            </a>
+            </NavLink>
           </li>
           <li>
-            <a href="#my-list">
+            <NavLink to="/books/new">Добавить книгу</NavLink>
+          </li>
+          <li>
+            <NavLink to="/wishlist">
               Мой список <Badge value={items.length} label={`В списке: ${items.length}`} />
-            </a>
+            </NavLink>
           </li>
         </ul>
       </nav>

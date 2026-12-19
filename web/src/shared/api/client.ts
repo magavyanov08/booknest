@@ -25,6 +25,19 @@ export const API_BASE_URL = brokenMode ? '/api/broken' : '/api/v1';
 
 export const RETRY_DELAY_MS = 1000;
 
+let accessToken: string | null = null;
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+}
+
+function buildHeaders(hasBody: boolean): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (hasBody) headers['Content-Type'] = 'application/json';
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  return headers;
+}
+
 type Params = Record<string, string | number | boolean | undefined>;
 
 interface RequestOptions {
@@ -83,7 +96,7 @@ export async function request(path: string, options: RequestOptions = {}): Promi
     response = await fetch(buildUrl(path, params), {
       method,
       signal: signal ?? null,
-      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: buildHeaders(body !== undefined),
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch (error) {
