@@ -283,6 +283,7 @@
 .card__cover--empty,
 .book__image--empty {
   padding: var(--space-4);
+  color: var(--color-cover-text);
   background-color: var(--genre-classic);
 }
 
@@ -746,3 +747,36 @@
 .book--modal .book__image {
   max-width: 12rem;
 }
+
+.badge--ok {
+  color: var(--color-on-accent);
+  background-color: var(--color-success);
+}
+
+.badge--busy {
+  color: var(--color-on-accent);
+  background-color: var(--color-danger);
+}
+
+.badge--warn {
+  color: var(--color-on-accent);
+  background-color: var(--color-warn);
+}
+
+.badge--ok,
+.badge--busy,
+.badge--warn {
+  padding-inline: var(--space-2);
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.user-menu__name {
+  font-weight: 600;
+}
+

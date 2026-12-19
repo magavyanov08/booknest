@@ -36,15 +36,34 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/components/**/*.tsx'],
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/api/**'],
     rules: {
-      'no-restricted-globals': ['error', 'document', 'fetch', 'localStorage'],
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Сетевые запросы выполняются только в слое shared/api.' }],
     },
   },
   {
-    files: ['src/lib/**/*.ts'],
+    files: ['src/shared/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-globals': ['error', 'document', 'window', 'fetch', 'localStorage', 'location'],
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/features/**', '**/pages/**', '**/app/**'], message: 'shared не зависит от верхних слоёв.' }] },
+      ],
+    },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/pages/**', '**/app/**'], message: 'features не зависят от pages и app.' }] },
+      ],
+    },
+  },
+  {
+    files: ['src/pages/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['**/app/**'], message: 'pages не зависят от app.' }] }],
     },
   },
 );

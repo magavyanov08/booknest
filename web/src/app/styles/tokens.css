@@ -13,6 +13,7 @@
   --color-focus: light-dark(#1f5fbf, #8ab4ff);
   --color-danger: light-dark(#b3261e, #ff8a80);
   --color-success: light-dark(#2e7d32, #81c995);
+  --color-warn: light-dark(#8a5a00, #ffd27a);
   --color-highlight: light-dark(#ffe58a, #6b5a12);
   --color-cover-text: #fff;
   --genre-classic: #7a2e3b;

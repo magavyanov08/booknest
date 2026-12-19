@@ -1,14 +1,10 @@
-import type { Theme } from '../types';
-import { Badge } from './Badge';
-import { ThemeToggle } from './ThemeToggle';
+import { UserMenu } from '../features/auth/UserMenu';
+import { ThemeToggle } from '../features/theme/ThemeToggle';
+import { useWishlist } from '../features/wishlist/store';
+import { Badge } from '../shared/ui/Badge';
 
-interface SiteHeaderProps {
-  wishlistCount: number;
-  theme: Theme;
-  onToggleTheme: () => void;
-}
-
-export function SiteHeader({ wishlistCount, theme, onToggleTheme }: SiteHeaderProps) {
+export function SiteHeader() {
+  const { items } = useWishlist();
   return (
     <header className="site-header">
       <p className="site-header__logo">
@@ -23,12 +19,13 @@ export function SiteHeader({ wishlistCount, theme, onToggleTheme }: SiteHeaderPr
           </li>
           <li>
             <a href="#my-list">
-              Мой список <Badge value={wishlistCount} label={`В списке: ${wishlistCount}`} />
+              Мой список <Badge value={items.length} label={`В списке: ${items.length}`} />
             </a>
           </li>
         </ul>
       </nav>
-      <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+      <UserMenu />
+      <ThemeToggle />
     </header>
   );
 }
