@@ -1,0 +1,23 @@
+<App>
+  <SiteHeader>
+    <Badge>
+    <ThemeToggle>
+  <FiltersPanel>
+    <Button>
+  <SearchResults>
+    <BookList>
+      <BookCard>
+        <Cover>
+        <Badge>
+        <Button>
+      <BookCard>
+        <Cover>
+        <Badge>
+        <Button>
+      … ещё 18 × BookCard
+    <Pagination>
+      <Button>
+      <Button>
+  <WishlistPanel>
+    <Badge>
+    <EmptyState>
