@@ -4,28 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Профиль читателя — BookNest</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="js/theme.js" defer></script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta name="description" content="Профиль читателя книжного клуба BookNest: текущие книги, список «Хочу прочитать» и история выдач.">
 </head>
-<body>
-  <header>
-    <p><a href="index.html">BookNest</a> — книжный клуб университета</p>
-    <nav aria-label="Основная навигация">
-      <ul>
+<body class="page">
+  <header class="site-header">
+    <p class="site-header__logo"><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <ul class="site-nav__list">
         <li><a href="index.html">Каталог</a></li>
         <li><a href="book.html">Книга недели</a></li>
         <li><a href="loan.html">Оформить выдачу</a></li>
         <li><a href="profile.html" aria-current="page">Мой профиль</a></li>
       </ul>
     </nav>
+    <button type="button" class="theme-toggle" aria-pressed="false" hidden>Тёмная тема</button>
   </header>
 
-  <main>
+  <main class="page__main page__main--narrow">
     <h1>Профиль читателя</h1>
 
     <section aria-labelledby="info-title">
       <h2 id="info-title">Данные</h2>
-      <dl>
+      <dl class="details">
         <dt>Имя</dt><dd>Анна Ким</dd>
         <dt>Студенческий билет</dt><dd>20230417</dd>
         <dt>В клубе с</dt><dd><time datetime="2025-09-05">5 сентября 2025</time></dd>
@@ -34,7 +37,7 @@
 
     <section aria-labelledby="history-title">
       <h2 id="history-title">История выдач</h2>
-      <table>
+      <table class="table">
         <caption>Книги, взятые за последний год</caption>
         <thead>
           <tr>
@@ -68,7 +71,7 @@
     </section>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
     <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
   </footer>

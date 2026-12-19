@@ -4,45 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Мастер и Маргарита — BookNest</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="js/theme.js" defer></script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta name="description" content="«Мастер и Маргарита» Михаила Булгакова в каталоге BookNest: характеристики издания, наличие экземпляров, отзывы читателей клуба.">
 </head>
-<body>
-  <header>
-    <p><a href="index.html">BookNest</a> — книжный клуб университета</p>
-    <nav aria-label="Основная навигация">
-      <ul>
+<body class="page">
+  <header class="site-header">
+    <p class="site-header__logo"><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <ul class="site-nav__list">
         <li><a href="index.html">Каталог</a></li>
         <li><a href="book.html" aria-current="page">Книга недели</a></li>
         <li><a href="loan.html">Оформить выдачу</a></li>
         <li><a href="profile.html">Мой профиль</a></li>
       </ul>
     </nav>
+    <button type="button" class="theme-toggle" aria-pressed="false" hidden>Тёмная тема</button>
   </header>
 
-  <nav aria-label="Хлебные крошки">
-    <ol>
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <ol class="breadcrumbs__list">
       <li><a href="index.html">Каталог</a></li>
       <li><a href="index.html?genre=classic">Классика</a></li>
       <li><a href="book.html" aria-current="page">Мастер и Маргарита</a></li>
     </ol>
   </nav>
 
-  <main>
-    <article itemscope itemtype="https://schema.org/Book">
-      <header>
+  <main class="page__main book-page">
+    <article class="book" itemscope itemtype="https://schema.org/Book">
+      <header class="book__header">
         <h1 itemprop="name">Мастер и Маргарита</h1>
         <p>Автор: <span itemprop="author">Михаил Булгаков</span></p>
       </header>
 
-      <figure>
+      <figure class="book__cover">
         <img src="assets/covers/master.svg" alt="Обложка: тёмно-бордовый фон, название книги в рамке" width="240" height="360" itemprop="image">
         <figcaption>Издание «Азбука», <time datetime="2023">2023</time></figcaption>
       </figure>
 
-      <section aria-labelledby="specs-title">
+      <section class="book__section book__section--specs" aria-labelledby="specs-title">
         <h2 id="specs-title">Характеристики</h2>
-        <dl>
+        <dl class="details">
           <dt>Год написания</dt>
           <dd><time datetime="1940">1928–1940</time></dd>
           <dt>Первая публикация</dt>
@@ -56,36 +59,36 @@
           <dt>Экземпляров в клубе</dt>
           <dd>3, из них свободно 2</dd>
         </dl>
-        <p><a href="loan.html?book=master">Оформить выдачу этой книги</a></p>
+        <p class="form__actions"><a class="button" href="loan.html?book=master">Оформить выдачу этой книги</a></p>
       </section>
 
-      <section aria-labelledby="about-title">
+      <section class="book__section book__section--about" aria-labelledby="about-title">
         <h2 id="about-title">О книге</h2>
         <p itemprop="description">Роман о визите дьявола в Москву 1930-х годов, переплетённый с историей Понтия Пилата и любовью Мастера и Маргариты. Одна из самых обсуждаемых книг клуба: в прошлом семестре её брали 14 раз.</p>
       </section>
 
-      <section aria-labelledby="reviews-title">
+      <section class="book__section book__section--reviews" aria-labelledby="reviews-title">
         <h2 id="reviews-title">Отзывы читателей</h2>
 
-        <article>
+        <article class="review">
           <h3>Перечитываю каждый год</h3>
           <p>Анна К., <time datetime="2026-10-14">14 октября 2026</time>. Оценка: <data value="5">5 из 5</data></p>
           <p>Каждый раз нахожу новые слои — особенно в главах о Пилате.</p>
         </article>
 
-        <article>
+        <article class="review">
           <h3>Сложно начать, невозможно бросить</h3>
           <p>Тимур С., <time datetime="2026-11-02">2 ноября 2026</time>. Оценка: <data value="4">4 из 5</data></p>
           <p>Первые главы шли тяжело, а потом прочитал за два вечера.</p>
         </article>
 
-        <form action="book.html" method="post" aria-labelledby="new-review-title">
+        <form class="form review-form" action="book.html" method="post" aria-labelledby="new-review-title">
           <h3 id="new-review-title">Оставить отзыв</h3>
-          <p>
+          <p class="field">
             <label for="review-title">Заголовок</label>
             <input type="text" id="review-title" name="title" required minlength="3" maxlength="80">
           </p>
-          <p>
+          <p class="field">
             <label for="review-rating">Оценка</label>
             <select id="review-rating" name="rating" required>
               <option value="">Выберите оценку</option>
@@ -96,32 +99,32 @@
               <option value="1">1 — плохо</option>
             </select>
           </p>
-          <p>
+          <p class="field">
             <label for="review-text">Текст отзыва</label>
             <textarea id="review-text" name="text" rows="5" required minlength="20" maxlength="2000"></textarea>
           </p>
-          <p><button type="submit">Опубликовать отзыв</button></p>
+          <p class="form__actions"><button type="submit" class="button">Опубликовать отзыв</button></p>
         </form>
       </section>
     </article>
 
-    <aside aria-labelledby="similar-title">
+    <aside class="similar" aria-labelledby="similar-title">
       <h2 id="similar-title">Похожие книги</h2>
-      <ul>
+      <ul class="similar__list">
         <li>
-          <a href="book.html">
+          <a class="similar__link" href="book.html">
             <img src="assets/covers/idiot.svg" alt="" width="80" height="120">
             Идиот — Фёдор Достоевский
           </a>
         </li>
         <li>
-          <a href="book.html">
+          <a class="similar__link" href="book.html">
             <img src="assets/covers/fahrenheit.svg" alt="" width="80" height="120">
             451° по Фаренгейту — Рэй Брэдбери
           </a>
         </li>
         <li>
-          <a href="book.html">
+          <a class="similar__link" href="book.html">
             <img src="assets/covers/prestuplenie.svg" alt="" width="80" height="120">
             Преступление и наказание — Фёдор Достоевский
           </a>
@@ -130,7 +133,7 @@
     </aside>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
     <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
   </footer>
