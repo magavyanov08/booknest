@@ -5,7 +5,7 @@ export default [
   { ignores: ['node_modules/', 'docs/'] },
   js.configs.recommended,
   {
-    files: ['js/**/*.js'],
+    files: ['js/**/*.js', 'drills/**/*.js'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
