@@ -11,7 +11,7 @@ import { Button } from '../shared/ui/Button';
 import { ErrorBox } from '../shared/ui/ErrorBox';
 import { Spinner } from '../shared/ui/Spinner';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date().toLocaleDateString('sv-SE');
 
 export function LoanFormPage() {
   const [searchParams] = useSearchParams();
