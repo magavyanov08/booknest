@@ -1,18 +1,15 @@
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '../../shared/ui/Button';
 import { useAuth } from './useAuth';
 
 export function UserMenu() {
-  const { user, login, logout } = useAuth();
+  const { user, logout } = useAuth();
+  const location = useLocation();
   if (!user) {
     return (
-      <Button
-        variant="ghost"
-        onClick={() => {
-          login('Читатель');
-        }}
-      >
+      <Link className="button button--ghost" to="/login" state={{ from: `${location.pathname}${location.search}` }}>
         Войти
-      </Button>
+      </Link>
     );
   }
   return (

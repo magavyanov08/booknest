@@ -70,3 +70,9 @@ export function paramsToQuery(params: URLSearchParams): BookQuery {
 export function sameQuery(a: BookQuery, b: BookQuery): boolean {
   return a.q === b.q && a.genre === b.genre && a.availableOnly === b.availableOnly && a.sort === b.sort && a.page === b.page;
 }
+
+export function parseBookId(raw: string | undefined): number | null {
+  if (raw === undefined || !/^\d{1,9}$/.test(raw)) return null;
+  const id = Number(raw);
+  return id >= 1 ? id : null;
+}

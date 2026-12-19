@@ -38,7 +38,23 @@ export function SearchResults(props: SearchResultsProps) {
 
       {error && <ErrorBox message={describeError(error, online)} action={<Button onClick={onRetry}>Повторить</Button>} />}
 
-      {data && data.items.length === 0 && (
+      {data && data.items.length === 0 && data.total > 0 && (
+        <EmptyState
+          title="На этой странице книг нет"
+          text={`По запросу найдено ${pluralBooks(data.total)}, но страница ${data.page} пуста.`}
+          action={
+            <Button
+              onClick={() => {
+                onPageChange(1);
+              }}
+            >
+              К первой странице
+            </Button>
+          }
+        />
+      )}
+
+      {data && data.total === 0 && (
         <EmptyState
           title="Ничего не найдено"
           text="Попробуйте изменить запрос, выбрать другой жанр или сбросить фильтры."

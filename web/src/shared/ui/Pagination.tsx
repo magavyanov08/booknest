@@ -15,7 +15,6 @@ export function Pagination({ page, totalPages, onChange, label = 'Страниц
       <Button
         variant="ghost"
         disabled={page <= 1}
-        aria-label="Предыдущая страница"
         onClick={() => {
           onChange(page - 1);
         }}
@@ -28,7 +27,6 @@ export function Pagination({ page, totalPages, onChange, label = 'Страниц
       <Button
         variant="ghost"
         disabled={page >= totalPages}
-        aria-label="Следующая страница"
         onClick={() => {
           onChange(page + 1);
         }}
