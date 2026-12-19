@@ -44,9 +44,14 @@ export function BookPage() {
                 {wishlist.has(book.id) ? 'В моём списке' : 'Хочу прочитать'}
               </Button>
               {user ? (
-                <Link className="button button--ghost" to={`/books/${book.id}/edit`}>
-                  Редактировать
-                </Link>
+                <>
+                  <Link className="button button--ghost" to={`/loans/new?book=${book.id}`}>
+                    Оформить выдачу
+                  </Link>
+                  <Link className="button button--ghost" to={`/books/${book.id}/edit`}>
+                    Редактировать
+                  </Link>
+                </>
               ) : null}
             </>
           }

@@ -19,6 +19,9 @@ export function SiteHeader() {
             </NavLink>
           </li>
           <li>
+            <NavLink to="/new-arrivals">Новинки</NavLink>
+          </li>
+          <li>
             <NavLink to="/books/new">Добавить книгу</NavLink>
           </li>
           <li>
