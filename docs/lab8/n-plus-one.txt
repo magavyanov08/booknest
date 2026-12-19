@@ -1,0 +1,40 @@
+== Без жадной загрузки (lazyload): 31 SQL-запросов
+  1. SELECT books.id, books.title, books.isbn, books.year, books.author_id, books.pages, books.copies_total, books.copies_available, books.rating, books.de
+  2. SELECT authors.id, authors.name, authors.birth_year, authors.created_at FROM authors WHERE authors.id = %(pk_1)s::BIGINT
+  3. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+  4. SELECT genres.id, genres.slug, genres.title FROM genres WHERE genres.id = %(pk_1)s::SMALLINT
+  5. SELECT authors.id, authors.name, authors.birth_year, authors.created_at FROM authors WHERE authors.id = %(pk_1)s::BIGINT
+  6. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+  7. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+  8. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+  9. SELECT genres.id, genres.slug, genres.title FROM genres WHERE genres.id = %(pk_1)s::SMALLINT
+ 10. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 11. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 12. SELECT authors.id, authors.name, authors.birth_year, authors.created_at FROM authors WHERE authors.id = %(pk_1)s::BIGINT
+ 13. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 14. SELECT genres.id, genres.slug, genres.title FROM genres WHERE genres.id = %(pk_1)s::SMALLINT
+ 15. SELECT genres.id, genres.slug, genres.title FROM genres WHERE genres.id = %(pk_1)s::SMALLINT
+ 16. SELECT authors.id, authors.name, authors.birth_year, authors.created_at FROM authors WHERE authors.id = %(pk_1)s::BIGINT
+ 17. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 18. SELECT authors.id, authors.name, authors.birth_year, authors.created_at FROM authors WHERE authors.id = %(pk_1)s::BIGINT
+ 19. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 20. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 21. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 22. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 23. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 24. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 25. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 26. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 27. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 28. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 29. SELECT genres.id, genres.slug, genres.title FROM genres WHERE genres.id = %(pk_1)s::SMALLINT
+ 30. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+ 31. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE %(param_1)s::BIGINT = book_genres.book_id
+
+== Репозиторий: selectinload для автора и жанров: 5 SQL-запросов
+  1. SELECT count(*) AS count_1 FROM (SELECT books.id AS id, books.title AS title, books.isbn AS isbn, books.year AS year, books.author_id AS author_id, bo
+  2. SELECT books.id, books.title, books.isbn, books.year, books.author_id, books.pages, books.copies_total, books.copies_available, books.rating, books.de
+  3. SELECT authors.id, authors.name, authors.birth_year, authors.created_at FROM authors WHERE authors.id IN (%(primary_keys_1)s::BIGINT, %(primary_keys_2
+  4. SELECT book_genres.book_id, book_genres.genre_id, book_genres.is_primary FROM book_genres WHERE book_genres.book_id IN (%(primary_keys_1)s::BIGINT, %(
+  5. SELECT genres.id, genres.slug, genres.title FROM genres WHERE genres.id IN (%(primary_keys_1)s::SMALLINT, %(primary_keys_2)s::SMALLINT, %(primary_keys
+
