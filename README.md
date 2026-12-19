@@ -237,3 +237,73 @@ Lighthouse: Performance **99**, Accessibility **100**, Best Practices **100**, S
 python3 -m http.server 8080   # http://localhost:8080
 npm run lint && npm test      # ESLint и 10 тестов
 ```
+
+---
+
+## Лабораторная работа 5 — React + Vite + TypeScript
+
+Ветка `lab-5/react`. Каталог из ЛР 4 перенесён на React 19 + Vite + TypeScript в папку [`web/`](web/). Стили ЛР 2 переиспользованы без переписывания (`web/src/styles/`).
+
+### Запуск
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # tsc -b && vite build
+npm run lint       # ESLint: typescript-eslint (strictTypeChecked) + react-hooks
+npm test           # Vitest, 9 тестов
+```
+
+### Структура
+
+```
+web/src/
+  types.ts            типы предметной области (union-типы для сортировки, жанров, состояний)
+  api/                client.ts, books.ts — слой API из ЛР 4 на TypeScript
+  lib/                чистые функции: books.ts, wishlist.ts, format.ts (+ тесты)
+  hooks/              useBookSearch, useBookDetails, useDebouncedValue, useStoredState, useTheme, useOnline, useHashSync, useModalDialog
+  components/         17 компонентов, каждый короче 150 строк
+  App.tsx             корень: состояние фильтров, списка и открытой книги
+```
+
+Схема дерева компонентов с владельцами состояния — [`docs/lab5/components.md`](docs/lab5/components.md), снятое дерево — [`docs/lab5/react-tree.txt`](docs/lab5/react-tree.txt).
+
+### Паритет с ЛР 4
+
+| Функция ЛР 4 | В React |
+|---|---|
+| Поиск с debounce 350 мс, минимум 3 символа | `useDebouncedValue` + `useBookSearch` |
+| Отмена устаревших запросов | `AbortController` в очистке эффекта |
+| 4 состояния: loading / success / empty / error | `SearchState` — размеченное объединение, на экране всегда одно |
+| Разные сообщения для сети, 4xx, 5xx, «Повторить» | `ErrorBox` + `describeError` |
+| Жанр, сортировка, пагинация по 20 с блокировкой кнопок | `FiltersPanel`, `Pagination` |
+| Детали книги с обработкой 404 | `BookDetailsDialog` в модальном окне |
+| Список желаемого в `localStorage` | `useStoredState` + иммутабельные `toggleBook` / `removeBook` |
+| Фильтры в `location.hash` | `useHashSync` |
+
+### Как выполнены требования
+
+- **17 компонентов**, из них **16 презентационных** (без своего состояния).
+- **Переиспользуемые элементы** `Button`, `Badge`, `Spinner`, `EmptyState`, `ErrorBox` применены минимум дважды каждый (таблица в `components.md`).
+- **Строгая типизация.** `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`; все props описаны через `interface`; перечислимые значения — union-типы. `npm run build` проходит без ошибок.
+- **Запреты.** Нет `any` (правило `no-explicit-any`), нет `key={index}` (правило `no-restricted-syntax`), нет мутаций состояния, в `components/` запрещены `document`, `fetch`, `localStorage` (правило ESLint).
+- **Производные данные** (множество id списка, число страниц, счётчики) вычисляются при рендере, а не хранятся в состоянии.
+- **ESLint** с `typescript-eslint` (strictTypeChecked) и `eslint-plugin-react-hooks` — 0 замечаний.
+
+### Доп. задания
+
+- [x] `Modal` на `<dialog>`: закрытие по Escape и по клику на фон, возврат фокуса на кнопку, открывшую окно
+- [x] Переключатель темы на React с сохранением выбора
+- [x] Строгий `tsconfig` (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) без ошибок типов
+
+### Проверка
+
+Сценарии прогнаны в Chrome на production-сборке (ответы Open Library подменялись тем же локальным сервером, что и в ЛР 4): загрузка всех 4 состояний, debounce (6 нажатий → 1 запрос), отмена 2 устаревших запросов, пагинация, сброс страницы при смене жанра, список желаемого после перезагрузки, испорченный `localStorage`, модальное окно (Escape и возврат фокуса), тёмная тема, отсутствие горизонтальной прокрутки на 375 px. Консоль без ошибок.
+
+| | |
+|---|---|
+| Дерево компонентов ![](docs/lab5/screenshots/00-component-tree.png) | Каталог ![](docs/lab5/screenshots/01-catalog.png) |
+| Загрузка ![](docs/lab5/screenshots/02-loading.png) | Пустой результат ![](docs/lab5/screenshots/03-empty.png) |
+| Ошибка 500 ![](docs/lab5/screenshots/04-error.png) | Окно книги ![](docs/lab5/screenshots/05-modal.png) |
+| Тёмная тема ![](docs/lab5/screenshots/06-dark.png) | Мобильная версия ![](docs/lab5/screenshots/07-mobile.png) |
