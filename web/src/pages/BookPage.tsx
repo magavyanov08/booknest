@@ -6,6 +6,7 @@ import { useAuth } from '../features/auth/useAuth';
 import { useWishlist } from '../features/wishlist/store';
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 import { describeError } from '../shared/lib/errors';
+import { Breadcrumbs } from '../shared/ui/Breadcrumbs';
 import { Button } from '../shared/ui/Button';
 import { ErrorBox } from '../shared/ui/ErrorBox';
 import { Spinner } from '../shared/ui/Spinner';
@@ -25,14 +26,7 @@ export function BookPage() {
   return (
     <main className="page__main" id="content">
       <title>{book ? `${book.title} — BookNest` : 'Книга — BookNest'}</title>
-      <nav className="breadcrumbs" aria-label="Хлебные крошки">
-        <ol className="breadcrumbs__list">
-          <li>
-            <Link to="/books">Каталог</Link>
-          </li>
-          <li aria-current="page">{book?.title ?? 'Книга'}</li>
-        </ol>
-      </nav>
+      <Breadcrumbs items={[{ label: 'Каталог', to: '/books' }, { label: book?.title ?? 'Книга' }]} />
       {isLoading && <Spinner label="Загружаем книгу…" />}
       {error && <ErrorBox message={describeError(error, online)} action={<Button onClick={reload}>Повторить</Button>} />}
       {book && (
