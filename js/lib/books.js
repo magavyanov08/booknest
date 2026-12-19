@@ -1,89 +1,147 @@
-export const SORT_OPTIONS = Object.freeze(['title', 'year', 'rating']);
+export const PAGE_SIZE = 20;
+export const MIN_QUERY_LENGTH = 3;
+
+export const SORT_OPTIONS = Object.freeze({
+  relevance: '',
+  new: 'new',
+  rating: 'rating',
+});
+
+export const GENRES = Object.freeze({
+  'Classic Literature': 'Классика',
+  'Science fiction': 'Научная фантастика',
+  Fantasy: 'Фэнтези',
+  Dystopias: 'Антиутопия',
+  'Detective and mystery stories': 'Детектив',
+});
 
 export const DEFAULT_FILTERS = Object.freeze({
   query: '',
   genre: '',
-  sort: 'title',
-  onlyAvailable: false,
+  sort: 'relevance',
+  page: 1,
 });
 
-export function normalize(text) {
-  return String(text).trim().toLocaleLowerCase('ru').replaceAll('ё', 'е');
+export function workIdFromKey(key) {
+  const match = /OL\d+W/.exec(String(key));
+  return match ? match[0] : '';
 }
 
-export function matchesQuery(book, query) {
-  const needle = normalize(query);
-  if (needle === '') return true;
-  return normalize(book.title).includes(needle) || normalize(book.author).includes(needle);
+export function isValidWorkId(id) {
+  return /^OL\d+W$/.test(String(id));
 }
 
-export function filterBooks(books, { query = '', genre = '', onlyAvailable = false } = {}) {
-  return books.filter((book) =>
-    matchesQuery(book, query)
-    && (genre === '' || book.genre === genre)
-    && (!onlyAvailable || book.available));
-}
-
-const comparators = {
-  title: (a, b) => a.title.localeCompare(b.title, 'ru'),
-  year: (a, b) => b.year - a.year || a.title.localeCompare(b.title, 'ru'),
-  rating: (a, b) => b.rating - a.rating || a.title.localeCompare(b.title, 'ru'),
-};
-
-export function sortBooks(books, sort = 'title') {
-  const compare = comparators[sort] ?? comparators.title;
-  return [...books].sort(compare);
-}
-
-export function selectBooks(books, filters) {
-  return sortBooks(filterBooks(books, filters), filters.sort);
-}
-
-export function toggleId(ids, id) {
-  return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
-}
-
-export function removeId(ids, id) {
-  return ids.filter((item) => item !== id);
-}
-
-export function pickBooks(books, ids) {
-  return ids
-    .map((id) => books.find((book) => book.id === id))
-    .filter(Boolean);
-}
-
-export function splitByQuery(text, query) {
-  const needle = normalize(query);
-  if (needle === '') return [{ text, match: false }];
-  const haystack = normalize(text);
-  const parts = [];
-  let from = 0;
-  let index = haystack.indexOf(needle, from);
-  while (index !== -1) {
-    if (index > from) parts.push({ text: text.slice(from, index), match: false });
-    parts.push({ text: text.slice(index, index + needle.length), match: true });
-    from = index + needle.length;
-    index = haystack.indexOf(needle, from);
-  }
-  if (from < text.length) parts.push({ text: text.slice(from), match: false });
-  return parts;
-}
-
-export function sanitizeFilters(value, genres) {
-  const source = value && typeof value === 'object' ? value : {};
+export function mapSearchDoc(doc) {
   return {
-    query: typeof source.query === 'string' ? source.query.slice(0, 100) : DEFAULT_FILTERS.query,
-    genre: typeof source.genre === 'string' && Object.hasOwn(genres, source.genre) ? source.genre : DEFAULT_FILTERS.genre,
-    sort: SORT_OPTIONS.includes(source.sort) ? source.sort : DEFAULT_FILTERS.sort,
-    onlyAvailable: source.onlyAvailable === true,
+    id: workIdFromKey(doc.key),
+    title: doc.title ?? 'Без названия',
+    author: Array.isArray(doc.author_name) && doc.author_name.length > 0 ? doc.author_name.join(', ') : 'Автор неизвестен',
+    year: Number.isInteger(doc.first_publish_year) ? doc.first_publish_year : null,
+    coverId: Number.isInteger(doc.cover_i) && doc.cover_i > 0 ? doc.cover_i : null,
+    rating: typeof doc.ratings_average === 'number' ? Math.round(doc.ratings_average * 10) / 10 : null,
+    editions: Number.isInteger(doc.edition_count) ? doc.edition_count : null,
   };
 }
 
-export function sanitizeIds(value, books) {
-  if (!Array.isArray(value)) return [];
-  const known = new Set(books.map((book) => book.id));
-  return [...new Set(value)].filter((id) => Number.isInteger(id) && known.has(id));
+export function mapSearchResponse(data) {
+  const docs = Array.isArray(data?.docs) ? data.docs : [];
+  const total = Number.isInteger(data?.numFound) ? data.numFound : docs.length;
+  return {
+    total,
+    books: docs.map(mapSearchDoc).filter((book) => book.id !== ''),
+  };
+}
+
+export function textOf(value) {
+  if (typeof value === 'string') return value;
+  if (value && typeof value.value === 'string') return value.value;
+  return '';
+}
+
+export function mapWork(work, { authors = [], ratings = null } = {}) {
+  const covers = Array.isArray(work?.covers) ? work.covers.filter((id) => Number.isInteger(id) && id > 0) : [];
+  const subjects = Array.isArray(work?.subjects) ? work.subjects.filter((s) => typeof s === 'string') : [];
+  const average = ratings?.summary?.average;
+  return {
+    id: workIdFromKey(work?.key),
+    title: work?.title ?? 'Без названия',
+    description: textOf(work?.description).trim(),
+    year: work?.first_publish_date ?? null,
+    coverId: covers[0] ?? null,
+    subjects: subjects.slice(0, 8),
+    authors,
+    rating: typeof average === 'number' ? Math.round(average * 10) / 10 : null,
+    ratingCount: Number.isInteger(ratings?.summary?.count) ? ratings.summary.count : 0,
+  };
+}
+
+export function authorKeys(work) {
+  const list = Array.isArray(work?.authors) ? work.authors : [];
+  return list
+    .map((entry) => entry?.author?.key)
+    .filter((key) => typeof key === 'string' && /^\/authors\/OL\d+A$/.test(key));
+}
+
+export function totalPages(total, pageSize = PAGE_SIZE) {
+  return Math.max(1, Math.ceil(total / pageSize));
+}
+
+export function searchParams({ query, genre, sort, page }) {
+  return {
+    q: query.trim(),
+    subject: genre,
+    sort: SORT_OPTIONS[sort] ?? '',
+    page,
+    limit: PAGE_SIZE,
+    fields: 'key,title,author_name,first_publish_year,cover_i,ratings_average,edition_count',
+  };
+}
+
+export function isQueryTooShort(query) {
+  return query.trim().length < MIN_QUERY_LENGTH;
+}
+
+export function describeError(error, online = true) {
+  if (!online || error?.kind === 'network') {
+    return {
+      title: 'Нет подключения к интернету',
+      text: 'Проверьте соединение и нажмите «Повторить».',
+    };
+  }
+  const status = error?.status ?? 0;
+  if (status === 404) {
+    return {
+      title: 'Не найдено (код 404)',
+      text: 'Запрошенный адрес не существует на сервере Open Library.',
+    };
+  }
+  if (status >= 400 && status < 500) {
+    return {
+      title: `Некорректный запрос (код ${status})`,
+      text: 'Сервер не принял параметры запроса. Измените запрос и попробуйте снова.',
+    };
+  }
+  if (status >= 500) {
+    return {
+      title: `Сервер Open Library недоступен (код ${status})`,
+      text: 'Проблема на стороне сервера. Повторите попытку через несколько секунд.',
+    };
+  }
+  return {
+    title: 'Не удалось загрузить данные',
+    text: 'Ответ сервера не удалось обработать. Повторите попытку.',
+  };
+}
+
+export function sanitizeFilters(value) {
+  const source = value && typeof value === 'object' ? value : {};
+  const page = Number(source.page);
+  return {
+    query: typeof source.query === 'string' ? source.query.slice(0, 100) : DEFAULT_FILTERS.query,
+    genre: typeof source.genre === 'string' && Object.hasOwn(GENRES, source.genre) ? source.genre : DEFAULT_FILTERS.genre,
+    sort: Object.hasOwn(SORT_OPTIONS, source.sort) ? source.sort : DEFAULT_FILTERS.sort,
+    page: Number.isInteger(page) && page >= 1 ? page : DEFAULT_FILTERS.page,
+  };
 }
 
 export function filtersToHash(filters) {
@@ -91,19 +149,19 @@ export function filtersToHash(filters) {
   if (filters.query) params.set('q', filters.query);
   if (filters.genre) params.set('genre', filters.genre);
   if (filters.sort !== DEFAULT_FILTERS.sort) params.set('sort', filters.sort);
-  if (filters.onlyAvailable) params.set('available', '1');
+  if (filters.page > 1) params.set('page', String(filters.page));
   const query = params.toString();
   return query ? `#${query}` : '';
 }
 
 export function hashToFilters(hash) {
   const params = new URLSearchParams(String(hash).replace(/^#/, ''));
-  const known = ['q', 'genre', 'sort', 'available'];
+  const known = ['q', 'genre', 'sort', 'page'];
   if (![...params.keys()].some((key) => known.includes(key))) return null;
   return {
     query: params.get('q') ?? '',
     genre: params.get('genre') ?? '',
     sort: params.get('sort') ?? DEFAULT_FILTERS.sort,
-    onlyAvailable: params.get('available') === '1',
+    page: Number(params.get('page') ?? 1),
   };
 }
