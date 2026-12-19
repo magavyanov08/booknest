@@ -1,7 +1,5 @@
 from fastapi.testclient import TestClient
 
-from app.repositories.memory import MemoryStore
-
 
 def test_health(client: TestClient):
     assert client.get("/health").json() == {"status": "ok"}
@@ -11,13 +9,14 @@ def test_list_envelope_filters_and_pagination(client: TestClient):
     response = client.get("/api/v1/books", params={"genre": "classic", "size": 5, "page": 2})
     body = response.json()
     assert response.status_code == 200
-    assert (body["total"], body["page"], body["size"], len(body["items"])) == (9, 2, 5, 4)
-    assert all(item["genre"] == "classic" for item in body["items"])
+    assert (body["total"], body["page"], body["size"], len(body["items"])) == (12, 2, 5, 5)
+    assert all("classic" in item["genres"] for item in body["items"])
 
 
 def test_search_by_author_and_available_only(client: TestClient):
-    body = client.get("/api/v1/books", params={"q": "толстой", "available_only": True}).json()
-    assert [item["title"] for item in body["items"]] == ["Война и мир"]
+    body = client.get("/api/v1/books", params={"q": "кристи", "available_only": True}).json()
+    assert body["total"] == 5
+    assert all(item["author"]["name"] == "Агата Кристи" and item["copies_available"] > 0 for item in body["items"])
 
 
 def test_sort_by_several_fields(client: TestClient):
@@ -28,7 +27,8 @@ def test_sort_by_several_fields(client: TestClient):
 
 def test_read_hides_internal_fields(client: TestClient):
     book = client.get("/api/v1/books/1").json()
-    assert book["author"] == {"id": 1, "name": "Михаил Булгаков"}
+    assert book["author"] == {"id": 1, "name": "Фёдор Достоевский"}
+    assert book["genres"] == ["classic", "detective"]
     assert not {"created_at", "updated_at", "created_by", "author_id"} & book.keys()
 
 
@@ -78,10 +78,19 @@ def test_patch_checks_cross_field_rule_against_stored_values(client: TestClient)
     assert response.json()["detail"][0]["loc"] == ["body", "copies_available"]
 
 
-def test_delete_is_204_without_body_then_404(client: TestClient, store: MemoryStore):
-    response = client.delete("/api/v1/books/1")
+def test_delete_is_204_without_body_then_404(client: TestClient, new_book: dict[str, object]):
+    book_id = client.post("/api/v1/books", json=new_book).json()["id"]
+    response = client.delete(f"/api/v1/books/{book_id}")
     assert response.status_code == 204
     assert response.content == b""
-    assert 1 not in store.books
-    assert client.delete("/api/v1/books/1").status_code == 404
-    assert client.patch("/api/v1/books/1", json={"pages": 1}).status_code == 404
+    assert client.delete(f"/api/v1/books/{book_id}").status_code == 404
+    assert client.patch(f"/api/v1/books/{book_id}", json={"pages": 1}).status_code == 404
+
+
+def test_book_with_loans_cannot_be_deleted(client: TestClient):
+    assert client.delete("/api/v1/books/19").status_code == 409
+
+
+def test_patch_changes_primary_genre(client: TestClient):
+    book = client.patch("/api/v1/books/1", json={"genre": "detective"}).json()
+    assert (book["genre"], book["genres"]) == ("detective", ["detective", "classic"])
