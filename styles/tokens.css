@@ -1,12 +1,6 @@
-/* Дизайн-токены BookNest.
-   Тема: light-dark() берёт значение по color-scheme, а color-scheme
-   по умолчанию следует prefers-color-scheme системы. Компоненты используют
-   только токены, поэтому тёмная тема не требует ни одного дублирующего правила. */
-
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Палитра */
   --color-bg: light-dark(#faf7f2, #16181d);
   --color-surface: light-dark(#fff, #1f232b);
   --color-surface-muted: light-dark(#f1ece4, #272c36);
@@ -19,8 +13,6 @@
   --color-focus: light-dark(#1f5fbf, #8ab4ff);
   --color-danger: light-dark(#b3261e, #ff8a80);
   --color-success: light-dark(#2e7d32, #81c995);
-
-  /* Шкала отступов (4-pt) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -28,13 +20,9 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-
-  /* Радиусы */
   --radius-sm: 0.375rem;
   --radius-md: 0.75rem;
   --radius-pill: 999px;
-
-  /* Типографика */
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-heading: Georgia, "Times New Roman", serif;
   --text-sm: 0.875rem;
@@ -43,12 +31,8 @@
   --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
   --text-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
   --leading: 1.55;
-
-  /* Тени */
   --shadow-sm: 0 1px 2px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 40%));
   --shadow-md: 0 4px 16px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 50%));
-
-  /* Раскладка и прочее */
   --container-max: 75rem;
   --sidebar-width: 17rem;
   --card-min: 15rem;
@@ -57,6 +41,11 @@
   --transition: 150ms ease;
 }
 
-/* Ручной выбор темы (доп. задание): переопределяем только color-scheme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }

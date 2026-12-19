@@ -1,5 +1,3 @@
-// Доп. задание ЛР 2: ручной переключатель темы с сохранением выбора.
-// Без JS кнопка скрыта, а тема следует системной настройке.
 const STORAGE_KEY = 'booknest-theme';
 const root = document.documentElement;
 
@@ -41,8 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme(next, button);
     try {
       localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // приватный режим — выбор просто не сохранится
-    }
+    } catch {}
   });
 });

@@ -1,13 +1,9 @@
-/* Раскладка страниц. Mobile-first: всё ниже без media queries — это 375 px.
-   Всего в проекте две media queries по ширине: 48em (768 px) и 64em (1024+ px). */
-
 .page {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
 }
 
-/* Центрирование без обёрток и фиксированной ширины */
 .site-header,
 .breadcrumbs,
 .page__main,
@@ -27,7 +23,6 @@
   padding-inline: max(var(--space-4), (100% - 46rem) / 2);
 }
 
-/* Каталог: заголовок, фильтры, результаты */
 .catalog {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -42,14 +37,12 @@
   min-width: 0;
 }
 
-/* Сетка карточек: число колонок подбирается само (1 → 2 → 3–4) */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min)), 1fr));
   gap: var(--space-4);
 }
 
-/* Карточка книги: обложка, затем основной текст и боковой блок */
 .book-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
