@@ -18,10 +18,14 @@ class AuthorUpdate(BaseModel):
 
 
 class AuthorRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
 
 
 class AuthorRef(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str = Field(description="Имя автора")
