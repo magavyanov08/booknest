@@ -7,8 +7,10 @@
   <link rel="stylesheet" href="styles/main.css">
   <script src="js/theme.js" defer></script>
   <script src="js/main.js" type="module"></script>
+  <link rel="preconnect" href="https://openlibrary.org">
+  <link rel="preconnect" href="https://covers.openlibrary.org">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <meta name="description" content="Каталог книжного клуба университета BookNest: поиск книг по названию и автору, фильтр по жанру и наличию свободных экземпляров.">
+  <meta name="description" content="Каталог книжного клуба университета BookNest: поиск книг в Open Library по названию и автору, фильтр по жанру, сортировка и список «Хочу прочитать».">
 </head>
 <body class="page">
   <header class="site-header">
@@ -30,37 +32,33 @@
 
     <aside class="catalog__filters filters" aria-labelledby="filters-title">
       <form action="index.html" method="get" class="filters__form" role="search" aria-labelledby="filters-title">
-        <h2 class="filters__title" id="filters-title">Фильтры</h2>
+        <h2 class="filters__title" id="filters-title">Поиск в Open Library</h2>
 
         <p class="field">
           <label for="q">Название или автор</label>
-          <input type="search" id="q" name="q" maxlength="100" placeholder="Например, Булгаков">
+          <input type="search" id="q" name="q" minlength="3" maxlength="100" placeholder="Например, tolkien" aria-describedby="q-hint" autocomplete="off">
+          <small class="field__hint" id="q-hint">Не менее 3 символов, поиск начнётся сам</small>
         </p>
 
         <p class="field">
           <label for="genre">Жанр</label>
           <select id="genre" name="genre">
             <option value="">Все жанры</option>
-            <option value="classic">Классика</option>
-            <option value="sci-fi">Научная фантастика</option>
-            <option value="fantasy">Фэнтези</option>
-            <option value="dystopia">Антиутопия</option>
-            <option value="detective">Детектив</option>
+            <option value="Classic Literature">Классика</option>
+            <option value="Science fiction">Научная фантастика</option>
+            <option value="Fantasy">Фэнтези</option>
+            <option value="Dystopias">Антиутопия</option>
+            <option value="Detective and mystery stories">Детектив</option>
           </select>
         </p>
 
         <p class="field">
           <label for="sort">Сортировка</label>
           <select id="sort" name="sort">
-            <option value="title">По названию (А–Я)</option>
-            <option value="year">По году (сначала новые)</option>
+            <option value="relevance">По релевантности</option>
+            <option value="new">Сначала новые</option>
             <option value="rating">По рейтингу</option>
           </select>
-        </p>
-
-        <p class="field field--check">
-          <input type="checkbox" id="available" name="available" value="1">
-          <label for="available">Только доступные для выдачи</label>
         </p>
 
         <p class="form__actions">
@@ -69,15 +67,40 @@
       </form>
     </aside>
 
-    <section class="catalog__results" aria-labelledby="results-title">
-      <h2 class="catalog__count" id="results-title" aria-live="polite">Найдено книг: <output data-role="count">40</output></h2>
+    <section class="catalog__results" aria-labelledby="results-title" aria-busy="true">
+      <h2 class="catalog__count" id="results-title" data-role="count" aria-live="polite">Загрузка…</h2>
 
-      <ul class="card-grid" data-role="grid"></ul>
+      <div class="state state--loading" data-state="loading">
+        <p class="visually-hidden">Загрузка результатов…</p>
+        <ul class="card-grid" aria-hidden="true">
+          <li><div class="card card--skeleton"></div></li>
+          <li><div class="card card--skeleton"></div></li>
+          <li><div class="card card--skeleton"></div></li>
+          <li><div class="card card--skeleton"></div></li>
+          <li><div class="card card--skeleton"></div></li>
+          <li><div class="card card--skeleton"></div></li>
+        </ul>
+      </div>
 
-      <div class="empty-state" data-role="empty" hidden>
-        <p class="empty-state__title">Ничего не найдено</p>
-        <p>Попробуйте изменить запрос, выбрать другой жанр или снять отметку «Только доступные».</p>
+      <div class="state" data-state="success" hidden>
+        <ul class="card-grid" data-role="grid"></ul>
+        <nav class="pager" aria-label="Страницы результатов">
+          <button type="button" class="button button--ghost" data-action="page-prev">← Назад</button>
+          <p class="pager__info" data-role="page-info">Страница 1 из 1</p>
+          <button type="button" class="button button--ghost" data-action="page-next">Вперёд →</button>
+        </nav>
+      </div>
+
+      <div class="state empty-state" data-state="empty" hidden>
+        <p class="empty-state__title" data-role="empty-title">Ничего не найдено</p>
+        <p data-role="empty-text">Попробуйте изменить запрос.</p>
         <p><button type="button" class="button" data-action="reset-filters">Сбросить фильтры</button></p>
+      </div>
+
+      <div class="state empty-state empty-state--error" data-state="error" role="alert" hidden>
+        <p class="empty-state__title" data-role="error-title">Ошибка</p>
+        <p data-role="error-text">Не удалось загрузить данные.</p>
+        <p><button type="button" class="button" data-action="retry">Повторить</button></p>
       </div>
     </section>
 

@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'booknest:catalog';
+const STORAGE_KEY = 'booknest:catalog:v2';
 
 export function loadSaved() {
   try {
