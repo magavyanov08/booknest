@@ -13,6 +13,7 @@ interface BookDetailsViewProps {
 
 export function BookDetailsView({ book, variant = 'modal', actions }: BookDetailsViewProps) {
   const Heading = variant === 'page' ? 'h1' : 'h2';
+  const SubHeading = variant === 'page' ? 'h2' : 'h3';
   const available = book.copies_available > 0;
   return (
     <article className={variant === 'modal' ? 'book book--modal' : 'book'}>
@@ -44,7 +45,7 @@ export function BookDetailsView({ book, variant = 'modal', actions }: BookDetail
         {actions ? <p className="form__actions">{actions}</p> : null}
       </section>
       <section className="book__section book__section--about">
-        <h3>О книге</h3>
+        <SubHeading>О книге</SubHeading>
         <p>{book.description || 'Описание пока не добавлено.'}</p>
       </section>
     </article>

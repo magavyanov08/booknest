@@ -35,7 +35,7 @@ export function BookCard({ book, inWishlist, onToggleWish, title }: BookCardProp
         <Button
           className={inWishlist ? 'card__wish card__wish--active' : 'card__wish'}
           aria-pressed={inWishlist}
-          aria-label={`${inWishlist ? 'Убрать из списка' : 'Добавить в список'}: ${book.title}`}
+          aria-label={`${inWishlist ? 'В моём списке' : 'Хочу прочитать'}: ${book.title}`}
           onClick={() => {
             onToggleWish(book);
           }}

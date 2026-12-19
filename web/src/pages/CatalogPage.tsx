@@ -1,19 +1,17 @@
-import { useCallback, useMemo, useState } from 'react';
-import { BookDetailsDialog } from '../features/books/components/BookDetailsDialog';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FiltersPanel } from '../features/books/components/FiltersPanel';
 import { SearchResults } from '../features/books/components/SearchResults';
 import { useBooks } from '../features/books/hooks/useBooks';
-import { INITIAL_QUERY, SEARCH_DELAY_MS } from '../features/books/lib';
+import { INITIAL_QUERY, paramsToQuery, queryToParams, SEARCH_DELAY_MS } from '../features/books/lib';
 import type { Book, BookQuery } from '../features/books/types';
 import { useWishlist } from '../features/wishlist/store';
-import { WishlistPanel } from '../features/wishlist/WishlistPanel';
 import { useDebounce } from '../shared/hooks/useDebounce';
 import { useOnline } from '../shared/hooks/useOnline';
-import { readHashQuery, useHashSync } from './useHashSync';
 
 export function CatalogPage() {
-  const [query, setQuery] = useState<BookQuery>(() => readHashQuery() ?? INITIAL_QUERY);
-  const [openedId, setOpenedId] = useState<number | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = useMemo(() => paramsToQuery(searchParams), [searchParams]);
   const online = useOnline();
   const wishlist = useWishlist();
 
@@ -21,71 +19,44 @@ export function CatalogPage() {
   const requestQuery = useMemo(() => ({ ...query, q: debouncedQ }), [query, debouncedQ]);
   const books = useBooks(requestQuery);
 
-  const apply = useCallback((next: BookQuery) => {
-    setQuery(next);
-  }, []);
-  useHashSync(query, apply);
+  const navigateTo = (next: BookQuery, replace: boolean) => {
+    setSearchParams(queryToParams(next), { replace });
+  };
 
   const change = (patch: Partial<BookQuery>) => {
-    setQuery((current) => ({ ...current, ...patch, page: patch.page ?? 1 }));
+    navigateTo({ ...query, ...patch, page: patch.page ?? 1 }, 'q' in patch);
+  };
+
+  const reset = () => {
+    navigateTo(INITIAL_QUERY, false);
   };
 
   const toggleWish = (book: Book) => {
     wishlist.toggle({ id: book.id, title: book.title, author: book.author.name });
   };
 
-  const openLink = (id: number, text: string) => (
-    <a
-      href={`#book=${id}`}
-      onClick={(event) => {
-        event.preventDefault();
-        setOpenedId(id);
-      }}
-    >
-      {text}
-    </a>
-  );
-
   return (
-    <main className="page__main catalog">
-      <h1 className="catalog__title">Каталог книг</h1>
-      <FiltersPanel
-        query={query}
-        onChange={change}
-        onReset={() => {
-          setQuery(INITIAL_QUERY);
-        }}
-      />
+    <main className="page__main catalog" id="content">
+      <title>Каталог — BookNest</title>
+      <div className="catalog__head">
+        <h1 className="catalog__title">Каталог книг</h1>
+        <Link className="button" to="/books/new">
+          Добавить книгу
+        </Link>
+      </div>
+      <FiltersPanel query={query} onChange={change} onReset={reset} />
       <SearchResults
         {...books}
         online={online}
         isWished={wishlist.has}
         onToggleWish={toggleWish}
-        renderTitle={(book) => openLink(book.id, book.title)}
+        renderTitle={(book) => <Link to={`/books/${book.id}`}>{book.title}</Link>}
         onPageChange={(page) => {
           change({ page });
         }}
         onRetry={books.reload}
-        onReset={() => {
-          setQuery(INITIAL_QUERY);
-        }}
+        onReset={reset}
       />
-      <WishlistPanel
-        items={wishlist.items}
-        onRemove={wishlist.remove}
-        renderTitle={(item) => openLink(item.id, `${item.title} — ${item.author}`)}
-      />
-      {openedId !== null && (
-        <BookDetailsDialog
-          id={openedId}
-          online={online}
-          isWished={wishlist.has}
-          onToggleWish={toggleWish}
-          onClose={() => {
-            setOpenedId(null);
-          }}
-        />
-      )}
     </main>
   );
 }
