@@ -220,6 +220,17 @@ Lighthouse: Performance **99**, Accessibility **100**, Best Practices **100**, S
 
 Скриншоты — в [`docs/lab4/screenshots/`](docs/lab4/screenshots/).
 
+### Проверка на настоящем API
+
+Приложение опубликовано через GitHub Pages: **https://magavyanov08.github.io/booknest/**. Там оно работает с настоящим Open Library, с реальными обложками. Скриншоты сняты на опубликованной версии:
+
+| Режим | Скриншот |
+|---|---|
+| Обычная сеть: поиск «tolkien», 2 146 книг | `live-01-success.png` |
+| Страница книги The Hobbit: описание, автор и рейтинг из трёх параллельных запросов | `live-02-details.png` |
+| Заведомо неверный URL: https://magavyanov08.github.io/booknest/?api=broken | `live-03-broken-url-404.png` |
+| Нет результатов | `live-04-empty.png` |
+
 ### Запуск
 
 ```bash
