@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { memo } from 'react';
+import { Link } from 'react-router-dom';
 import { Badge } from '../../../shared/ui/Badge';
 import { Button } from '../../../shared/ui/Button';
 import { Cover } from '../../../shared/ui/Cover';
@@ -9,15 +10,16 @@ interface BookCardProps {
   book: Book;
   inWishlist: boolean;
   onToggleWish: (book: Book) => void;
-  title: ReactNode;
 }
 
-export function BookCard({ book, inWishlist, onToggleWish, title }: BookCardProps) {
+export const BookCard = memo(function BookCard({ book, inWishlist, onToggleWish }: BookCardProps) {
   const available = book.copies_available > 0;
   return (
     <article className="card">
       <Cover title={book.title} className="card__cover" />
-      <h3 className="card__title">{title}</h3>
+      <h3 className="card__title">
+        <Link to={`/books/${book.id}`}>{book.title}</Link>
+      </h3>
       <p className="card__meta">
         {book.author.name}, {book.year}
       </p>
@@ -45,4 +47,4 @@ export function BookCard({ book, inWishlist, onToggleWish, title }: BookCardProp
       </p>
     </article>
   );
-}
+});

@@ -75,16 +75,20 @@ function subscribe(listener: () => void) {
   };
 }
 
+export function toggleWish(item: WishItem) {
+  write(toggleItem(snapshot, item));
+}
+
+export function removeWish(id: number) {
+  write(removeItem(snapshot, id));
+}
+
 export function useWishlist() {
   const items = useSyncExternalStore(subscribe, () => snapshot, () => snapshot);
   return {
     items,
     has: (id: number) => items.some((item) => item.id === id),
-    toggle: (item: WishItem) => {
-      write(toggleItem(snapshot, item));
-    },
-    remove: (id: number) => {
-      write(removeItem(snapshot, id));
-    },
+    toggle: toggleWish,
+    remove: removeWish,
   };
 }

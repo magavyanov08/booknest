@@ -1,9 +1,10 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BookList } from '../features/books/components/BookList';
 import { usePaginatedBooks } from '../features/books/hooks/usePaginatedBooks';
 import { GENRES, isGenre } from '../features/books/lib';
 import type { Book } from '../features/books/types';
-import { useWishlist } from '../features/wishlist/store';
+import { toggleWish, useWishlist } from '../features/wishlist/store';
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 import { describeError } from '../shared/lib/errors';
 import { pluralBooks } from '../shared/lib/format';
@@ -19,9 +20,9 @@ export function NewArrivalsPage() {
   const wishlist = useWishlist();
   const online = useOnlineStatus();
 
-  const toggleWish = (book: Book) => {
-    wishlist.toggle({ id: book.id, title: book.title, author: book.author.name });
-  };
+  const onToggleWish = useCallback((book: Book) => {
+    toggleWish({ id: book.id, title: book.title, author: book.author.name });
+  }, []);
 
   return (
     <main className="page__main" id="content">
@@ -51,8 +52,7 @@ export function NewArrivalsPage() {
       <BookList
         books={feed.items}
         isWished={wishlist.has}
-        onToggleWish={toggleWish}
-        renderTitle={(book) => <Link to={`/books/${book.id}`}>{book.title}</Link>}
+        onToggleWish={onToggleWish}
       />
       {feed.error ? (
         <ErrorBox message={describeError(feed.error, online)} action={<Button onClick={feed.reload}>Повторить</Button>} />
