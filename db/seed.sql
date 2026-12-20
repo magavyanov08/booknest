@@ -94,16 +94,16 @@ JOIN books b ON b.id = v.book_id
 JOIN genres g ON g.slug = v.slug;
 
 INSERT INTO users (email, password_hash, role) VALUES
-    ('user1@booknest.local', 'seed-placeholder-hash-not-for-login', 'librarian'),
-    ('user2@booknest.local', 'seed-placeholder-hash-not-for-login', 'librarian'),
-    ('user3@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader'),
-    ('user4@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader'),
-    ('user5@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader'),
-    ('user6@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader'),
-    ('user7@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader'),
-    ('user8@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader'),
-    ('user9@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader'),
-    ('user10@booknest.local', 'seed-placeholder-hash-not-for-login', 'reader');
+    ('librarian@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'librarian'),
+    ('librarian2@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'librarian'),
+    ('member3@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member'),
+    ('member4@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member'),
+    ('member5@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member'),
+    ('member6@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member'),
+    ('member7@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member'),
+    ('member8@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member'),
+    ('member9@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member'),
+    ('member10@booknest.local', '$2b$12$w7ysu3KOxmyS/EV6i01SOupSC.lPIA2xwudb7mVTejJcF40PsuHDG', 'member');
 
 INSERT INTO profiles (user_id, full_name, ticket_number, phone) VALUES
     (1, 'Мадияр Рахмангали', 1001, '+77011000037'),
