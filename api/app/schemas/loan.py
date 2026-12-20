@@ -9,11 +9,13 @@ MAX_LOAN_DAYS = 60
 class LoanCreate(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
-        json_schema_extra={"examples": [{"book_id": 7, "user_id": 3, "due_at": "2027-01-15"}]},
+        json_schema_extra={"examples": [{"book_id": 7, "due_at": "2027-01-15"}]},
     )
 
     book_id: int = Field(ge=1)
-    user_id: int = Field(ge=1)
+    user_id: int | None = Field(
+        default=None, ge=1, description="Читатель; участник может не указывать — выдача оформляется на него"
+    )
     issued_at: date = Field(default_factory=date.today)
     due_at: date
 

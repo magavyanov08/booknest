@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Depends, Response, status
 
 from app.core.pagination import PaginationDep
-from app.dependencies import BookFiltersDep, BookServiceDep
+from app.dependencies import BookFiltersDep, BookServiceDep, require_role
 from app.schemas.book import BookCreate, BookRead, BookUpdate
-from app.schemas.common import VALIDATION_ERROR, Page, error
+from app.schemas.common import AUTH_ERRORS, VALIDATION_ERROR, Page, error
+
+LIBRARIAN_ONLY = [Depends(require_role("librarian"))]
 
 router = APIRouter(prefix="/books", tags=["books"])
 
@@ -25,9 +27,10 @@ def get_book(book_id: int, service: BookServiceDep) -> object:
 
 @router.post(
     "",
+    dependencies=LIBRARIAN_ONLY,
     response_model=BookRead,
     status_code=status.HTTP_201_CREATED,
-    responses={**CONFLICT, **VALIDATION_ERROR},
+    responses={**CONFLICT, **VALIDATION_ERROR, **AUTH_ERRORS},
     summary="Добавить книгу",
 )
 def create_book(payload: BookCreate, service: BookServiceDep) -> object:
@@ -37,9 +40,10 @@ def create_book(payload: BookCreate, service: BookServiceDep) -> object:
 
 @router.patch(
     "/{book_id}",
+    dependencies=LIBRARIAN_ONLY,
     response_model=BookRead,
     status_code=status.HTTP_200_OK,
-    responses={**NOT_FOUND, **CONFLICT, **VALIDATION_ERROR},
+    responses={**NOT_FOUND, **CONFLICT, **VALIDATION_ERROR, **AUTH_ERRORS},
     summary="Изменить книгу",
 )
 def update_book(book_id: int, payload: BookUpdate, service: BookServiceDep) -> object:
@@ -49,8 +53,9 @@ def update_book(book_id: int, payload: BookUpdate, service: BookServiceDep) -> o
 
 @router.delete(
     "/{book_id}",
+    dependencies=LIBRARIAN_ONLY,
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={**NOT_FOUND, **error(409, "Нельзя удалить книгу, у которой есть история выдач")},
+    responses={**NOT_FOUND, **error(409, "Нельзя удалить книгу, у которой есть история выдач"), **AUTH_ERRORS},
     summary="Удалить книгу",
 )
 def delete_book(book_id: int, service: BookServiceDep) -> Response:
