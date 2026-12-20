@@ -99,11 +99,29 @@ cd web && npm run lint && npm run typecheck && npx vitest run
 | Работа | Отчёт |
 |---|---|
 | ЛР 6–10 | `docs/lab6a.md`, `docs/lab6b.md`, `docs/lab7.md`, `docs/lab8a.md`, `docs/lab8b.md`, `docs/lab9.md`, `docs/lab10.md` |
+| ЛР 11 | `docs/lab11.md`, скриншоты — `docs/lab11/` |
 | Практики и ДЗ | `docs/practice-*.md`, `docs/homework-*.md` |
 | Безопасность | `docs/security-review.md` |
 | API | `docs/api-design.md` |
 
-## История лабораторных 1–5
+## Лабораторные работы
+
+| ЛР | Тема | Ветка | PR |
+|---|---|---|---|
+| 1 | Семантический интерфейс (HTML5) | `lab-1/markup` | [#1](https://github.com/magavyanov08/booknest/pull/1) |
+| 2 | Адаптивная вёрстка и дизайн-токены | `lab-2/styles` | [#2](https://github.com/magavyanov08/booknest/pull/2) |
+| 3 | JavaScript-приложение | `lab-3/js-app` | [#3](https://github.com/magavyanov08/booknest/pull/3) |
+| 4 | Интеграция с REST API | `lab-4/api` | [#4](https://github.com/magavyanov08/booknest/pull/4) |
+| 5 | React + Vite + TypeScript | `lab-5/react` | [#5](https://github.com/magavyanov08/booknest/pull/5) |
+| 6A | Хуки, слой API, Context | `lab-6a/hooks` | [#12](https://github.com/magavyanov08/booknest/pull/12) |
+| 6B | Маршрутизация и формы | `lab-6b/router-forms` | [#13](https://github.com/magavyanov08/booknest/pull/13) |
+| 7 | REST API на FastAPI | `lab-7/api` | [#15](https://github.com/magavyanov08/booknest/pull/15) |
+| 8A | Схема PostgreSQL и SQL | `lab-8a/schema` | [#16](https://github.com/magavyanov08/booknest/pull/16) |
+| 8B | SQLAlchemy и Alembic | `lab-8b/orm` | [#17](https://github.com/magavyanov08/booknest/pull/17) |
+| 9 | Аутентификация и авторизация | `lab-9/auth` | [#18](https://github.com/magavyanov08/booknest/pull/18) |
+| 10 | Full-stack интеграция и тесты | `lab-10/integration` | [#19](https://github.com/magavyanov08/booknest/pull/19) |
+| 11 | Docker Compose и CI | `lab-11/docker` | [#20](https://github.com/magavyanov08/booknest/pull/20) |
+| 12 | Развёртывание | `lab-12/deploy` | [#21](https://github.com/magavyanov08/booknest/pull/21) (черновик) |
 
 ## Лабораторная работа 1 — Семантический интерфейс (HTML5)
 
@@ -410,3 +428,112 @@ web/src/
 | Загрузка ![](docs/lab5/screenshots/02-loading.png) | Пустой результат ![](docs/lab5/screenshots/03-empty.png) |
 | Ошибка 500 ![](docs/lab5/screenshots/04-error.png) | Окно книги ![](docs/lab5/screenshots/05-modal.png) |
 | Тёмная тема ![](docs/lab5/screenshots/06-dark.png) | Мобильная версия ![](docs/lab5/screenshots/07-mobile.png) |
+
+## Лабораторная работа 6A — Собственные хуки, слой API и Context
+
+Ветка `lab-6a/hooks`, отчёт — `docs/lab6a.md`.
+
+- Каталог работает с собственным API; запросы только в `shared/api`, компоненты `fetch` не вызывают (проверяет ESLint).
+- Хуки `useFetch<T>` (отмена запроса в функции очистки), `useBooks`, `useBook`, `useAuthors`, `useDebounce`.
+- `ThemeContext` и `AuthContext`; список желаемого — внешнее хранилище на `useSyncExternalStore`.
+- Структура `app / pages / features / shared` с правилами направления зависимостей.
+- Гонка запросов: 4 быстрые смены жанра → 3 запроса отменены, на экране последний жанр.
+
+| | |
+|---|---|
+| Каталог ![](docs/lab6/a-catalog.png) | Детали книги ![](docs/lab6/a-details-modal.png) |
+
+## Лабораторная работа 6B — Маршрутизация, формы с Zod и серверные ошибки
+
+Ветка `lab-6b/router-forms`, отчёт — `docs/lab6b.md` (14 сценариев).
+
+- Маршруты `/books`, `/books/:bookId`, `/books/new`, `/books/:bookId/edit`, `/wishlist`, `/login`, `*` с общим layout; `RequireAuth` для форм.
+- Фильтры, поиск и страница каталога — в адресе (`useSearchParams`).
+- Форма книги на Zod + React Hook Form: 9 полей, межполевое правило «доступно ≤ всего», 422 — на полях, 409 — на ISBN.
+- Защита от потери изменений (`useBlocker`), ленивая загрузка: стартовый бандл 470,6 → 338,8 кБ.
+
+| | |
+|---|---|
+| Фильтры в адресе ![](docs/lab6/b-01-url-state.png) | Межполевое правило ![](docs/lab6/b-06-cross-field.png) |
+| 422 на полях ![](docs/lab6/b-08-server-422.png) | 409 на ISBN ![](docs/lab6/b-09-server-409.png) |
+
+## Лабораторная работа 7 — REST API на FastAPI
+
+Ветка `lab-7/api`, отчёт — `docs/lab7.md`, спецификация — `docs/api-design.md`.
+
+- CRUD книг и авторов в `/api/v1`, `GET /authors/{id}/books`, `GET /health`.
+- Список с фильтрами, сортировкой по нескольким полям и пагинацией, конверт `{items, total, page, size}`.
+- Схемы `Create / Update / Read`, валидаторы ISBN, года и «доступно ≤ всего»; единый формат ошибок.
+- Коды: 201, 409 на дубликат ISBN, 422, 200, 204, 404.
+
+| | |
+|---|---|
+| Swagger UI ![](docs/lab7/00-swagger.png) | Дубликат ISBN — 409 ![](docs/lab7/02-duplicate-409.png) |
+
+## Лабораторная работа 8A — Схема PostgreSQL, запросы и индексы
+
+Ветка `lab-8a/schema`, отчёт — `docs/lab8a.md`, описание схемы — `db/README.md`.
+
+- 7 таблиц в 3NF, связи 1:N, M:N и 1:1, 40 ограничений, `ON DELETE` обоснован для каждого ключа.
+- Демо-данные: 5 авторов, 30 книг, 5 жанров, 10 пользователей, 20 выдач; 12 запросов с выводом.
+- Индексы на 100 тыс. книг: каталог 19,5 → 0,17 мс, поиск по названию (GIN `pg_trgm`) 94,2 → 2,1 мс.
+
+| | |
+|---|---|
+| ER-диаграмма ![](https://github.com/magavyanov08/booknest/blob/lab-8a/schema/docs/lab8a/er-diagram.png?raw=true) | Планы после индексов ![](https://github.com/magavyanov08/booknest/blob/lab-8a/schema/docs/lab8a/plans-after.png?raw=true) |
+
+## Лабораторная работа 8B — SQLAlchemy, Alembic и API на PostgreSQL
+
+Ветка `lab-8b/orm`, отчёт — `docs/lab8b.md`.
+
+- Модели для всех 7 таблиц, имена ограничений совпадают со схемой 8A; миграции Alembic `0001`–`0003`, `create_all()` не используется.
+- Слои `routers → services → repositories`, сессия — зависимость на запрос.
+- N+1: 31 → 5 SQL-запросов через `selectinload`; ленивые загрузки запрещены `lazy="raise_on_sql"`.
+- Выдача с `SELECT … FOR UPDATE`: 10 одновременных запросов на последний экземпляр → 1×201 и 9×409.
+
+| | |
+|---|---|
+| Журнал N+1 ![](https://github.com/magavyanov08/booknest/blob/lab-8b/orm/docs/lab8/n-plus-one.png?raw=true) | Параллельные выдачи ![](https://github.com/magavyanov08/booknest/blob/lab-8b/orm/docs/lab8/concurrent-loans.png?raw=true) |
+
+## Лабораторная работа 9 — Аутентификация и авторизация на JWT
+
+Ветка `lab-9/auth`, отчёт — `docs/lab9.md`, аудит — `docs/security-review.md` (15 пунктов).
+
+- Регистрация, вход (OAuth2 password flow), обновление токенов, `/auth/me`; bcrypt, JWT HS256, access 20 мин, refresh 7 дней.
+- Роли `member` и `librarian`, зависимости `get_current_user`, `require_role`, `get_owned_loan` (чужая выдача → 404).
+- Клиент: вход и регистрация, обновление токена при 401, интерфейс по роли.
+
+| Операция | гость | member | librarian |
+|---|---|---|---|
+| `POST /books` | 401 | 403 | 201 |
+| `POST /loans` (на себя) | 401 | 201 | 422 |
+| `GET /loans/{чужая}` | 401 | 404 | 200 |
+
+| | |
+|---|---|
+| Читатель: нет доступа ![](docs/lab9/05-member-403.png) | Выдачи библиотекаря ![](docs/lab9/07-librarian-loans.png) |
+
+## Лабораторная работа 10 — Full-stack интеграция и тестирование
+
+Ветка `lab-10/integration`, отчёт — `docs/lab10.md`, видео — `docs/lab10/e2e-scenario.webm`.
+
+- Клиент работает только с собственным API; конфигурация только из окружения.
+- Единый формат ошибки `{code, message, details, request_id}` и заголовок `X-Request-ID`.
+- Тесты: 40 pytest на отдельной базе, 19 Vitest; проект поднят по README в пустом каталоге.
+
+| | |
+|---|---|
+| Каталог ![](docs/lab10/01-catalog.png) | API недоступен: код запроса ![](docs/lab10/03-backend-down.png) |
+
+## Лабораторная работа 11 — Docker Compose и CI
+
+Ветка `lab-11/docker`, отчёт — `docs/lab11.md`, запуск — раздел «Запуск в Docker» выше.
+
+- `db`, `api`, `web` и разовый `seed`; healthcheck у всех сервисов, том `pgdata`, процессы не от root.
+- CI на каждый PR: ruff и pytest, ESLint, TypeScript, Vitest и сборка клиента, затем запуск Compose с нуля и проверки через Nginx.
+- Образы: `booknest-web` — 74,4 МБ, `booknest-api` — 300 МБ; данные сохраняются после `down`/`up`.
+
+| | |
+|---|---|
+| `docker compose ps` ![](docs/lab11/01-compose-ps.png) | Данные после перезапуска ![](docs/lab11/04b-data-after.png) |
+

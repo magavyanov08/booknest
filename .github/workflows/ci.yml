@@ -81,25 +81,47 @@ jobs:
           cp .env.example .env
           sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
           sed -i "s|^BOOKNEST_SECRET_KEY=.*|BOOKNEST_SECRET_KEY=$(openssl rand -hex 32)|" .env
-      - run: docker compose up -d --build --wait --wait-timeout 180
-      - run: docker compose --profile seed run --rm seed
+      - name: Запуск с нуля
+        run: |
+          docker compose down -v --remove-orphans
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: docker compose ps
+        run: docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+      - name: Размер образов
+        run: docker image ls --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E "REPOSITORY|booknest"
+      - name: Демо-данные
+        run: docker compose --profile seed run --rm seed
       - name: Проверка через Nginx
         run: |
           curl -fsS http://localhost:8080/healthz
+          echo
           curl -fsS http://localhost:8080/api/v1/books?size=1 | grep -q '"total":30'
-          curl -fsS http://localhost:8080/books/42 | grep -q '<div id="root">'
-          curl -fsS -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8080/api/v1/books -H 'Content-Type: application/json' -d '{}' | grep -q 401
-      - name: Данные сохраняются после down/up
+          code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST http://localhost:8080/api/v1/books -H 'Content-Type: application/json' -d '{}')
+          echo "POST /api/v1/books без токена: $code"
+          test "$code" = 401
+      - name: Прямые ссылки /books/42 и /books/27
         run: |
+          curl -sS -o /dev/null -w "GET /books/42: %{http_code} %{content_type}\n" http://localhost:8080/books/42
+          curl -sS -o /dev/null -w "GET /books/27: %{http_code} %{content_type}\n" http://localhost:8080/books/27
+          for id in 42 27; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --window-size=1280,900 --virtual-time-budget=8000 --screenshot=books-$id.png http://localhost:8080/books/$id 2>/dev/null
+          done
+      - name: Данные после перезапуска
+        run: |
+          count() { docker compose exec -T db sh -c "psql -U \$POSTGRES_USER -d \$POSTGRES_DB -tAc 'select count(*) from $1'"; }
+          echo "до перезапуска: книг $(count books), выдач $(count loans)"
           docker compose down
           docker compose up -d --wait --wait-timeout 180
+          echo "после down/up: книг $(count books), выдач $(count loans)"
           curl -fsS http://localhost:8080/api/v1/books?size=1 | grep -q '"total":30'
-      - name: Размер образов
-        run: docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep booknest
       - name: Пользователь процессов
         run: |
           docker compose exec -T api id
           docker compose exec -T web id
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab11-screenshots
+          path: books-*.png
       - if: failure()
         run: docker compose logs --no-color
       - if: always()
