@@ -15,3 +15,12 @@
 | 2 индекса с планами до и после | каталог 19,5 → 0,17 мс, поиск по названию 94,2 → 2,1 мс (`EXPLAIN ANALYZE` на 100 тыс. книг) |
 
 PostgreSQL 16.15, все скрипты выполнены с `ON_ERROR_STOP=1` на пустой базе.
+
+## Скриншоты
+
+ER-диаграмма построена из Mermaid-описания в `db/README.md`, остальные снимки — вывод скриптов из `db/`.
+
+| | |
+|---|---|
+| ![ER-диаграмма](lab8a/er-diagram.png)<br>ER-диаграмма | ![Проверка ограничений](lab8a/constraints-output.png)<br>`db/constraints-check.sql`: каждое ограничение срабатывает |
+| ![Планы до индексов](lab8a/plans-before.png)<br>`EXPLAIN ANALYZE` до индексов | ![Планы после индексов](lab8a/plans-after.png)<br>`EXPLAIN ANALYZE` после индексов |
