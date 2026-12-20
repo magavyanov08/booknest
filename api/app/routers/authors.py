@@ -1,12 +1,14 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.pagination import PaginationDep
-from app.dependencies import AuthorServiceDep, BookFiltersDep, BookServiceDep
+from app.dependencies import AuthorServiceDep, BookFiltersDep, BookServiceDep, require_role
 from app.schemas.author import AuthorCreate, AuthorRead, AuthorUpdate
 from app.schemas.book import BookRead
-from app.schemas.common import VALIDATION_ERROR, Page, error
+from app.schemas.common import AUTH_ERRORS, VALIDATION_ERROR, Page, error
+
+LIBRARIAN_ONLY = [Depends(require_role("librarian"))]
 
 router = APIRouter(prefix="/authors", tags=["authors"])
 
@@ -47,23 +49,31 @@ def list_author_books(
 
 @router.post(
     "",
+    dependencies=LIBRARIAN_ONLY,
     response_model=AuthorRead,
     status_code=status.HTTP_201_CREATED,
-    responses={**error(409, "Автор с таким именем уже существует"), **VALIDATION_ERROR},
+    responses={**error(409, "Автор с таким именем уже существует"), **VALIDATION_ERROR, **AUTH_ERRORS},
 )
 def create_author(payload: AuthorCreate, service: AuthorServiceDep) -> object:
     return service.create(payload)
 
 
-@router.patch("/{author_id}", response_model=AuthorRead, status_code=status.HTTP_200_OK, responses=NOT_FOUND)
+@router.patch(
+    "/{author_id}",
+    dependencies=LIBRARIAN_ONLY,
+    response_model=AuthorRead,
+    status_code=status.HTTP_200_OK,
+    responses=NOT_FOUND,
+)
 def update_author(author_id: int, payload: AuthorUpdate, service: AuthorServiceDep) -> object:
     return service.update(author_id, payload)
 
 
 @router.delete(
     "/{author_id}",
+    dependencies=LIBRARIAN_ONLY,
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={**NOT_FOUND, **error(409, "Нельзя удалить автора, у которого есть книги")},
+    responses={**NOT_FOUND, **error(409, "Нельзя удалить автора, у которого есть книги"), **AUTH_ERRORS},
 )
 def delete_author(author_id: int, service: AuthorServiceDep) -> Response:
     service.delete(author_id)

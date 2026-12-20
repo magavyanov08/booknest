@@ -1,31 +1,64 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
-import { setAccessToken } from '../../shared/api/client';
-import { useLocalStorage } from '../../shared/hooks/useLocalStorage';
-import { AuthContext, type User } from './AuthContext';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ApiError, configureAuth } from '../../shared/api/client';
+import { getTokens } from '../../shared/api/tokens';
+import * as api from './api';
+import { AuthContext, type RegisterInput, type User } from './AuthContext';
 
-const isUser = (value: unknown): value is User | null =>
-  value === null ||
-  (typeof value === 'object' && 'name' in value && typeof value.name === 'string' && value.name.trim().length > 0);
+interface AuthProviderProps {
+  children: ReactNode;
+  onSessionExpired: () => void;
+}
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useLocalStorage<User | null>('booknest:user', null, isUser);
+export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) {
+  const [user, setUser] = useState<User | null>(null);
+  const [status, setStatus] = useState<'checking' | 'ready'>(() => (getTokens() ? 'checking' : 'ready'));
 
   useEffect(() => {
-    setAccessToken(user ? `stub-${encodeURIComponent(user.name)}` : null);
-  }, [user]);
-
-  const value = useMemo(
-    () => ({
-      user,
-      login: (name: string) => {
-        setUser({ name: name.trim() });
-      },
-      logout: () => {
+    configureAuth({
+      onUnauthorized: () => {
         setUser(null);
+        onSessionExpired();
       },
-    }),
-    [user, setUser],
+    });
+  }, [onSessionExpired]);
+
+  useEffect(() => {
+    if (!getTokens()) return undefined;
+    const controller = new AbortController();
+    api
+      .fetchMe(controller.signal)
+      .then(setUser, (error: unknown) => {
+        if (error instanceof ApiError && error.status === 401) api.forgetTokens();
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setStatus('ready');
+      });
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  const login = useCallback(async (email: string, password: string) => {
+    await api.login(email, password);
+    const me = await api.fetchMe();
+    setUser(me);
+    return me;
+  }, []);
+
+  const register = useCallback(
+    async (input: RegisterInput) => {
+      await api.register(input);
+      return login(input.email, input.password);
+    },
+    [login],
   );
+
+  const logout = useCallback(() => {
+    api.forgetTokens();
+    setUser(null);
+  }, []);
+
+  const value = useMemo(() => ({ user, status, login, register, logout }), [user, status, login, register, logout]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }

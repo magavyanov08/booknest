@@ -33,7 +33,7 @@ ORDER BY loans DESC, a.name;
 SELECT u.email, p.full_name
 FROM users u
 JOIN profiles p ON p.user_id = u.id
-WHERE u.role = 'reader'
+WHERE u.role = 'member'
   AND NOT EXISTS (SELECT 1 FROM loans l WHERE l.user_id = u.id)
 ORDER BY p.full_name;
 

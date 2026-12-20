@@ -3,9 +3,9 @@ from collections.abc import Sequence
 from sqlalchemy import Row
 from sqlalchemy.orm import Session
 
-from app.core.errors import ConflictError, FieldError, NotFoundError
+from app.core.errors import ConflictError, FieldError, ForbiddenError, NotFoundError
 from app.core.pagination import Pagination
-from app.models import Loan
+from app.models import Loan, User
 from app.repositories.books import BookRepository
 from app.repositories.loans import LoanRepository
 from app.schemas.loan import LoanCreate, LoanReturn
@@ -26,12 +26,20 @@ class LoanService:
             raise NotFoundError("Выдача не найдена")
         return loan
 
-    def issue(self, payload: LoanCreate) -> Loan:
+    def issue(self, payload: LoanCreate, actor: User) -> Loan:
+        if actor.role == "librarian":
+            if payload.user_id is None:
+                raise FieldError("user_id", "Укажите читателя")
+            reader_id = payload.user_id
+        else:
+            if payload.user_id is not None and payload.user_id != actor.id:
+                raise ForbiddenError("Участник может оформить выдачу только на себя")
+            reader_id = actor.id
         try:
             book = self.books.get_for_update(payload.book_id)
             if book is None:
                 raise FieldError("book_id", "Книга не найдена")
-            user = self.loans.get_user(payload.user_id)
+            user = self.loans.get_user(reader_id)
             if user is None or not user.is_active:
                 raise FieldError("user_id", "Читатель не найден")
             if book.copies_available < 1:

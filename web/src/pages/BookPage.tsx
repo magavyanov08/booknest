@@ -1,8 +1,10 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BookDetailsView } from '../features/books/components/BookDetailsView';
 import { useBook } from '../features/books/hooks/useBook';
 import { parseBookId } from '../features/books/lib';
 import { useAuth } from '../features/auth/useAuth';
+import { createLoan } from '../features/loans/api';
+import { BorrowForm } from '../features/loans/BorrowForm';
 import { useWishlist } from '../features/wishlist/store';
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 import { describeError } from '../shared/lib/errors';
@@ -18,6 +20,7 @@ export function BookPage() {
   const { user } = useAuth();
   const wishlist = useWishlist();
   const online = useOnlineStatus();
+  const navigate = useNavigate();
 
   if (id === null || error?.status === 404) {
     return <NotFoundPage title="Книга не найдена" text="Такой книги нет в каталоге — возможно, её удалили." />;
@@ -43,7 +46,7 @@ export function BookPage() {
               >
                 {wishlist.has(book.id) ? 'В моём списке' : 'Хочу прочитать'}
               </Button>
-              {user ? (
+              {user?.role === 'librarian' ? (
                 <>
                   <Link className="button button--ghost" to={`/loans/new?book=${book.id}`}>
                     Оформить выдачу
@@ -53,10 +56,27 @@ export function BookPage() {
                   </Link>
                 </>
               ) : null}
+              {user?.role === 'member' ? (
+                <BorrowForm
+                  disabled={book.copies_available === 0}
+                  onSubmit={async (values) => {
+                    const loan = await createLoan({ book_id: book.id, due_at: values.dueDate });
+                    void navigate(`/loans/${loan.id}`);
+                  }}
+                />
+              ) : null}
             </>
           }
         />
       )}
+      {book && !user ? (
+        <p>
+          <Link to="/login" state={{ from: `/books/${book.id}` }}>
+            Войдите
+          </Link>
+          , чтобы взять книгу.
+        </p>
+      ) : null}
     </main>
   );
 }

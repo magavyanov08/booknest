@@ -42,7 +42,7 @@ export function BookDetailsView({ book, variant = 'modal', actions }: BookDetail
             />
           </dd>
         </dl>
-        {actions ? <p className="form__actions">{actions}</p> : null}
+        {actions ? <div className="form__actions">{actions}</div> : null}
       </section>
       <section className="book__section book__section--about">
         <SubHeading>О книге</SubHeading>

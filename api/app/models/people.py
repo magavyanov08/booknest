@@ -11,14 +11,14 @@ class User(Base):
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint(r"email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'", name="email_format"),
-        CheckConstraint("role IN ('reader', 'librarian')", name="role_valid"),
+        CheckConstraint("role IN ('member', 'librarian')", name="role_valid"),
         Index("users_email_unique", func.lower(text("email")), unique=True),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     email: Mapped[str] = mapped_column(String(254))
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(20), server_default="reader")
+    role: Mapped[str] = mapped_column(String(20), server_default="member")
     is_active: Mapped[bool] = mapped_column(server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

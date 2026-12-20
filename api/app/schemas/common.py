@@ -49,3 +49,9 @@ VALIDATION_ERROR: dict[int | str, dict[str, Any]] = {
         },
     }
 }
+
+
+AUTH_ERRORS: dict[int | str, dict[str, Any]] = {
+    **error(401, "Требуется вход"),
+    **error(403, "Недостаточно прав для этого действия"),
+}

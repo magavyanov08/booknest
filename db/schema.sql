@@ -56,11 +56,11 @@ CREATE TABLE users (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email          varchar(254) NOT NULL,
     password_hash  varchar(255) NOT NULL,
-    role           varchar(20) NOT NULL DEFAULT 'reader',
+    role           varchar(20) NOT NULL DEFAULT 'member',
     is_active      boolean NOT NULL DEFAULT true,
     created_at     timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT users_email_format CHECK (email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
-    CONSTRAINT users_role_valid CHECK (role IN ('reader', 'librarian'))
+    CONSTRAINT users_role_valid CHECK (role IN ('member', 'librarian'))
 );
 CREATE UNIQUE INDEX users_email_unique ON users (lower(email));
 
