@@ -101,3 +101,63 @@ python3 -m http.server 8080
 | 1440 px | ![](docs/lab2/screenshots/index-1440-light.png) | ![](docs/lab2/screenshots/index-1440-dark.png) |
 
 Скриншоты остальных страниц (карточка книги, форма выдачи, профиль) — в [`docs/lab2/screenshots/`](docs/lab2/screenshots/).
+
+---
+
+## Лабораторная работа 3 — JavaScript-приложение: каталог с фильтрами
+
+Ветка `lab-3/js-app`. Каталог на чистом JavaScript (ES-модули), без сервера: 40 книг в локальном модуле.
+
+### Структура
+
+| Файл | Ответственность |
+|---|---|
+| `js/data/books.js` | Данные: 40 книг, 5 жанров, поля `id, title, author, year, genre, rating, available` |
+| `js/lib/books.js` | Чистые функции: поиск, фильтрация, сортировка, работа со списком, подсветка, проверка данных, `location.hash`. Не обращаются к DOM и не мутируют аргументы |
+| `js/ui/render.js` | Единственная функция `render(state, view)` — интерфейс полностью строится из состояния |
+| `js/storage.js` | Чтение и запись `localStorage` с защитой `try/catch` |
+| `js/main.js` | Единственный объект `state`, обработчики событий, сохранение |
+| `tests/books.test.js` | 9 тестов чистых функций (`npm test`) |
+
+### Поток данных
+
+Событие (ввод в форме или клик) → `update(patch)` создаёт новый `state` → `render(state)` перерисовывает интерфейс → состояние сохраняется в `localStorage` и `location.hash`.
+
+### Как выполнены требования
+
+- **Поиск** по названию и автору, без учёта регистра, «ё» = «е», мгновенно на событие `input`.
+- **Фильтр по жанру, «только доступные», сортировка** по названию (А–Я), году (новые сначала) и рейтингу — работают в любой комбинации.
+- **Счётчик** найденных книг и **пустое состояние** с подсказкой и кнопкой сброса.
+- **«Хочу прочитать»** на каждой карточке с `aria-pressed`; **«Мой список»** со счётчиком в шапке и удалением.
+- **Сброс фильтров** возвращает интерфейс в начальное состояние (кнопка в форме и в пустом состоянии).
+- **Сохранение** списка и фильтров в `localStorage`; испорченные данные не ломают приложение — проверено записью `{broken json`.
+- **Одно событие на форме** (`input`), `submit` отменяется через `preventDefault`.
+- **Клики по карточкам** обрабатываются только делегированием (`event.target.closest('[data-action]')`).
+- **Пользовательский ввод** выводится только через `textContent` и `createElement`; `innerHTML` не используется нигде.
+- **ESLint** без замечаний (`npm run lint`); для `js/lib/` дополнительно запрещены мутация аргументов и обращение к `document`, `window`, `localStorage`. Консоль браузера без ошибок и предупреждений.
+
+### Доп. задания
+
+- [x] Подсветка совпадений поиска через `<mark>` без `innerHTML`
+- [x] Экспорт списка в JSON-файл и импорт обратно
+- [x] Синхронизация фильтров с `location.hash` — ссылку с фильтрами можно переслать, например `index.html#q=агата&genre=detective`
+
+### Запуск и проверка
+
+```bash
+python3 -m http.server 8080   # http://localhost:8080
+npm install
+npm run lint
+npm test
+```
+
+Lighthouse: Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100** — [`docs/lab3/lighthouse/`](docs/lab3/lighthouse/).
+
+### Скриншоты
+
+| | |
+|---|---|
+| Каталог ![](docs/lab3/screenshots/01-catalog.png) | Поиск с подсветкой ![](docs/lab3/screenshots/02-search-highlight.png) |
+| Фильтры в комбинации ![](docs/lab3/screenshots/03-filters-combined.png) | Пустое состояние ![](docs/lab3/screenshots/04-empty-state.png) |
+| «Мой список» ![](docs/lab3/screenshots/05-wishlist.png) | После перезагрузки ![](docs/lab3/screenshots/06-after-reload.png) |
+| Мобильная версия, тёмная тема ![](docs/lab3/screenshots/07-mobile-dark.png) | Lighthouse ![](docs/lab3/screenshots/08-lighthouse.png) |

@@ -39,6 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme(next, button);
     try {
       localStorage.setItem(STORAGE_KEY, next);
-    } catch {}
+    } catch {
+      return;
+    }
   });
 });
