@@ -5,15 +5,17 @@ import { errorText, fieldIssues } from '../../shared/api/errors';
 import { Button } from '../../shared/ui/Button';
 import { fieldA11y } from '../../shared/ui/fieldA11y';
 import { FieldMessage } from '../../shared/ui/FieldMessage';
-import { LOAN_FIELD_FROM_SERVER, loanSchema, type LoanValues } from './schema';
+import { LOAN_FIELD_FROM_SERVER, loanSchema, MAX_LOAN_DAYS, type LoanValues } from './schema';
+import type { Reader } from './types';
 
 interface LoanFormProps {
   books: readonly { id: number; title: string; copies_available: number }[];
+  readers: readonly Reader[];
   defaultValues: DefaultValues<LoanValues>;
   onSubmit: (values: LoanValues) => Promise<void>;
 }
 
-export function LoanForm({ books, defaultValues, onSubmit }: LoanFormProps) {
+export function LoanForm({ books, readers, defaultValues, onSubmit }: LoanFormProps) {
   const {
     register,
     handleSubmit,
@@ -35,7 +37,7 @@ export function LoanForm({ books, defaultValues, onSubmit }: LoanFormProps) {
         if (field) setError(field, { type: 'server', message: issue.message }, { shouldFocus: index === 0 });
       }
       if (issues.length === 0) {
-        setError('root.server', { type: 'server', message: 'Не удалось оформить выдачу. Попробуйте позже.' });
+        setError('root.server', { type: 'server', message: errorText(error) ?? 'Не удалось оформить выдачу. Попробуйте позже.' });
       }
     }
   };
@@ -62,25 +64,17 @@ export function LoanForm({ books, defaultValues, onSubmit }: LoanFormProps) {
         </select>
         <FieldMessage id="bookId-error" message={err('bookId')} />
       </p>
-      <p className="field">
-        <label htmlFor="readerName">Читатель</label>
-        <input type="text" autoComplete="name" {...fieldA11y('readerName', err('readerName'))} {...register('readerName')} />
-        <FieldMessage id="readerName-error" message={err('readerName')} />
-      </p>
-      <p className="field">
-        <label htmlFor="readerEmail">E-mail</label>
-        <input type="email" autoComplete="email" {...fieldA11y('readerEmail', err('readerEmail'))} {...register('readerEmail')} />
-        <FieldMessage id="readerEmail-error" message={err('readerEmail')} />
-      </p>
-      <p className="field">
-        <label htmlFor="ticketNumber">Номер читательского билета</label>
-        <input
-          type="number"
-          inputMode="numeric"
-          {...fieldA11y('ticketNumber', err('ticketNumber'))}
-          {...register('ticketNumber', { valueAsNumber: true })}
-        />
-        <FieldMessage id="ticketNumber-error" message={err('ticketNumber')} />
+      <p className="field book-form__wide">
+        <label htmlFor="userId">Читатель</label>
+        <select {...fieldA11y('userId', err('userId'))} {...register('userId', { valueAsNumber: true })}>
+          <option value="">Выберите читателя</option>
+          {readers.map((reader) => (
+            <option key={reader.id} value={reader.id}>
+              {reader.full_name}, билет №{reader.ticket_number}
+            </option>
+          ))}
+        </select>
+        <FieldMessage id="userId-error" message={err('userId')} />
       </p>
       <p className="field">
         <label htmlFor="issuedAt">Дата выдачи</label>
@@ -91,7 +85,7 @@ export function LoanForm({ books, defaultValues, onSubmit }: LoanFormProps) {
         <label htmlFor="dueDate">Дата возврата</label>
         <input type="date" {...fieldA11y('dueDate', err('dueDate'), true)} {...register('dueDate')} />
         <small className="field__hint" id="dueDate-hint">
-          Позже даты выдачи; библиотека выдаёт книги не дольше чем на 60 дней
+          Позже даты выдачи, не дольше {MAX_LOAN_DAYS} дней
         </small>
         <FieldMessage id="dueDate-error" message={err('dueDate')} />
       </p>

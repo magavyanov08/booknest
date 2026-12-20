@@ -1,18 +1,22 @@
 export interface Loan {
   id: number;
   book: { id: number; title: string };
-  reader_name: string;
-  reader_email: string;
-  ticket_number: number;
+  user_id: number;
   issued_at: string;
-  due_date: string;
+  due_at: string;
+  returned_at: string | null;
 }
 
 export interface LoanInput {
   book_id: number;
-  reader_name: string;
-  reader_email: string;
+  user_id?: number;
+  issued_at?: string;
+  due_at: string;
+}
+
+export interface Reader {
+  id: number;
+  email: string;
+  full_name: string;
   ticket_number: number;
-  issued_at: string;
-  due_date: string;
 }
