@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог без media queries</title>
+  <link rel="stylesheet" href="no-media.css">
+</head>
+<body>
+  <header class="header">
+    <p class="header__logo">BookNest</p>
+    <nav class="header__nav"><a href="#">Каталог</a><a href="#">Книга недели</a><a href="#">Оформить выдачу</a><a href="#">Мой профиль</a></nav>
+  </header>
+  <main class="layout">
+    <aside class="layout__sidebar">
+      <h2>Фильтры</h2>
+      <p>Поиск, жанр, сортировка</p>
+    </aside>
+    <section class="layout__content">
+      <h1>Каталог книг</h1>
+      <ul class="grid">
+        <li class="card"><h3>Мастер и Маргарита</h3><p>Михаил Булгаков</p></li>
+        <li class="card"><h3>Дюна</h3><p>Фрэнк Герберт</p></li>
+        <li class="card"><h3>Солярис</h3><p>Станислав Лем</p></li>
+        <li class="card"><h3>1984</h3><p>Джордж Оруэлл</p></li>
+        <li class="card"><h3>Хоббит, или Туда и обратно</h3><p>Джон Р. Р. Толкин</p></li>
+        <li class="card"><h3>Пикник на обочине</h3><p>Аркадий и Борис Стругацкие</p></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
