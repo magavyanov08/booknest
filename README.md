@@ -99,6 +99,7 @@ cd web && npm run lint && npm run typecheck && npx vitest run
 | Работа | Отчёт |
 |---|---|
 | ЛР 6–10 | `docs/lab6a.md`, `docs/lab6b.md`, `docs/lab7.md`, `docs/lab8a.md`, `docs/lab8b.md`, `docs/lab9.md`, `docs/lab10.md` |
+| ЛР 11 | `docs/lab11.md`, скриншоты — `docs/lab11/` |
 | Практики и ДЗ | `docs/practice-*.md`, `docs/homework-*.md` |
 | Безопасность | `docs/security-review.md` |
 | API | `docs/api-design.md` |
