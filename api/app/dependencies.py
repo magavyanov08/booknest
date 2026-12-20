@@ -1,29 +1,29 @@
 from typing import Annotated
 
-from fastapi import Depends, Query, Request
+from fastapi import Depends, Query
 
-from app.repositories.memory import AuthorRepository, BookRepository, MemoryStore
+from app.db import DbSession
 from app.schemas.book import BookFilters, Genre, SortField
+from app.services.authors import AuthorService
+from app.services.books import BookService
+from app.services.loans import LoanService
 
 
-def get_store(request: Request) -> MemoryStore:
-    store: MemoryStore = request.app.state.store
-    return store
+def get_book_service(session: DbSession) -> BookService:
+    return BookService(session)
 
 
-StoreDep = Annotated[MemoryStore, Depends(get_store)]
+def get_author_service(session: DbSession) -> AuthorService:
+    return AuthorService(session)
 
 
-def get_book_repository(store: StoreDep) -> BookRepository:
-    return BookRepository(store)
+def get_loan_service(session: DbSession) -> LoanService:
+    return LoanService(session)
 
 
-def get_author_repository(store: StoreDep) -> AuthorRepository:
-    return AuthorRepository(store)
-
-
-BookRepoDep = Annotated[BookRepository, Depends(get_book_repository)]
-AuthorRepoDep = Annotated[AuthorRepository, Depends(get_author_repository)]
+BookServiceDep = Annotated[BookService, Depends(get_book_service)]
+AuthorServiceDep = Annotated[AuthorService, Depends(get_author_service)]
+LoanServiceDep = Annotated[LoanService, Depends(get_loan_service)]
 
 
 def book_filters(

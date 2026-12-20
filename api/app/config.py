@@ -1,5 +1,4 @@
 from functools import lru_cache
-from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -11,7 +10,8 @@ class Settings(BaseSettings):
     version: str = "1.0.0"
     api_prefix: str = "/api/v1"
     cors_origins: list[str] = ["http://localhost:5173"]
-    seed_path: Path = Path(__file__).parent / "data" / "seed.json"
+    database_url: str = "postgresql+psycopg://postgres@localhost:5432/booknest"
+    sql_echo: bool = False
     max_page_size: int = 50
 
 

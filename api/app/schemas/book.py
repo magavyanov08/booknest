@@ -90,11 +90,14 @@ class BookUpdate(BaseModel):
 
 
 class BookRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     isbn: str
     year: int
     genre: Genre
+    genres: list[Genre] = Field(description="Все жанры книги, основной первым")
     author: AuthorRef
     pages: int
     copies_total: int

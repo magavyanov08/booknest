@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Response, status
 
 from app.core.pagination import PaginationDep
-from app.dependencies import AuthorRepoDep, BookFiltersDep, BookRepoDep
+from app.dependencies import AuthorServiceDep, BookFiltersDep, BookServiceDep
 from app.schemas.author import AuthorCreate, AuthorRead, AuthorUpdate
 from app.schemas.book import BookRead
 from app.schemas.common import VALIDATION_ERROR, Page, error
@@ -15,17 +15,17 @@ NOT_FOUND = error(404, "Автор не найден")
 
 @router.get("", response_model=Page[AuthorRead], status_code=status.HTTP_200_OK, summary="Список авторов")
 def list_authors(
-    repo: AuthorRepoDep,
+    service: AuthorServiceDep,
     page: PaginationDep,
     q: Annotated[str, Query(max_length=100, description="Подстрока имени")] = "",
 ) -> dict[str, object]:
-    items, total = repo.list(q, page)
+    items, total = service.list(q, page)
     return {"items": items, "total": total, "page": page.page, "size": page.size}
 
 
 @router.get("/{author_id}", response_model=AuthorRead, status_code=status.HTTP_200_OK, responses=NOT_FOUND)
-def get_author(author_id: int, repo: AuthorRepoDep) -> object:
-    return repo.get(author_id)
+def get_author(author_id: int, service: AuthorServiceDep) -> object:
+    return service.get(author_id)
 
 
 @router.get(
@@ -37,12 +37,10 @@ def get_author(author_id: int, repo: AuthorRepoDep) -> object:
 )
 def list_author_books(
     author_id: int,
-    authors: AuthorRepoDep,
-    books: BookRepoDep,
+    books: BookServiceDep,
     filters: BookFiltersDep,
     page: PaginationDep,
 ) -> dict[str, object]:
-    authors.get(author_id)
     items, total = books.list(filters, page, author_id=author_id)
     return {"items": items, "total": total, "page": page.page, "size": page.size}
 
@@ -53,13 +51,13 @@ def list_author_books(
     status_code=status.HTTP_201_CREATED,
     responses={**error(409, "Автор с таким именем уже существует"), **VALIDATION_ERROR},
 )
-def create_author(payload: AuthorCreate, repo: AuthorRepoDep) -> object:
-    return repo.create(payload)
+def create_author(payload: AuthorCreate, service: AuthorServiceDep) -> object:
+    return service.create(payload)
 
 
 @router.patch("/{author_id}", response_model=AuthorRead, status_code=status.HTTP_200_OK, responses=NOT_FOUND)
-def update_author(author_id: int, payload: AuthorUpdate, repo: AuthorRepoDep) -> object:
-    return repo.update(author_id, payload)
+def update_author(author_id: int, payload: AuthorUpdate, service: AuthorServiceDep) -> object:
+    return service.update(author_id, payload)
 
 
 @router.delete(
@@ -67,6 +65,6 @@ def update_author(author_id: int, payload: AuthorUpdate, repo: AuthorRepoDep) ->
     status_code=status.HTTP_204_NO_CONTENT,
     responses={**NOT_FOUND, **error(409, "Нельзя удалить автора, у которого есть книги")},
 )
-def delete_author(author_id: int, repo: AuthorRepoDep) -> Response:
-    repo.delete(author_id)
+def delete_author(author_id: int, service: AuthorServiceDep) -> Response:
+    service.delete(author_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

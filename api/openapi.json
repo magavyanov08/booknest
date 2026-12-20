@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "BookNest API",
-    "description": "\nREST API книжного клуба BookNest: книги и авторы.\n\n* Все ответы со списками — конверт `{items, total, page, size}`.\n* Ошибки — `{\"detail\": \"...\"}`; ошибки валидации (422) — список `detail[]` с полями `loc`, `msg`, `type`.\n",
+    "description": "\nREST API книжного клуба BookNest: книги, авторы и выдачи. Данные — PostgreSQL.\n\n* Все ответы со списками — конверт `{items, total, page, size}`.\n* Ошибки — `{\"detail\": \"...\"}`; ошибки валидации (422) — список `detail[]` с полями `loc`, `msg`, `type`.\n",
     "version": "1.0.0"
   },
   "paths": {
@@ -403,6 +403,19 @@
               "application/json": {
                 "example": {
                   "detail": "Книга не найдена"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Нельзя удалить книгу, у которой есть история выдач",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Нельзя удалить книгу, у которой есть история выдач"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -899,6 +912,373 @@
           }
         }
       }
+    },
+    "/api/v1/loans": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Выдачи",
+        "operationId": "list_loans_api_v1_loans_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Только выдачи читателя",
+              "title": "User Id"
+            },
+            "description": "Только выдачи читателя"
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true — на руках, false — возвращённые",
+              "title": "Active"
+            },
+            "description": "true — на руках, false — возвращённые"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Номер страницы, с 1",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Номер страницы, с 1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Записей на странице",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Записей на странице"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_LoanRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Выдать книгу",
+        "description": "Одна транзакция: строка книги блокируется (SELECT … FOR UPDATE), проверяется наличие, счётчик уменьшается.",
+        "operationId": "issue_loan_api_v1_loans_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Свободных экземпляров этой книги нет",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Свободных экземпляров этой книги нет"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Нарушены ограничения полей",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": [
+                    {
+                      "type": "value_error",
+                      "loc": [
+                        "body",
+                        "isbn"
+                      ],
+                      "msg": "Неверная контрольная цифра ISBN"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Get Loan",
+        "operationId": "get_loan_api_v1_loans__loan_id__get",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Выдача не найдена",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Выдача не найдена"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Отметить возврат",
+        "operationId": "return_loan_api_v1_loans__loan_id__patch",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanReturn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Выдача не найдена",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Выдача не найдена"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Книга по этой выдаче уже возвращена",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Книга по этой выдаче уже возвращена"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Нарушены ограничения полей",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": [
+                    {
+                      "type": "value_error",
+                      "loc": [
+                        "body",
+                        "isbn"
+                      ],
+                      "msg": "Неверная контрольная цифра ISBN"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/overdue-loans": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Просроченные выдачи (представление overdue_loans)",
+        "operationId": "overdue_loans_api_v1_reports_overdue_loans_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Номер страницы, с 1",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Номер страницы, с 1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Записей на странице",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Записей на странице"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_OverdueLoan_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1096,6 +1476,21 @@
             ],
             "title": "Genre"
           },
+          "genres": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "classic",
+                "sci-fi",
+                "fantasy",
+                "dystopia",
+                "detective"
+              ]
+            },
+            "type": "array",
+            "title": "Genres",
+            "description": "Все жанры книги, основной первым"
+          },
           "author": {
             "$ref": "#/components/schemas/AuthorRef"
           },
@@ -1134,6 +1529,7 @@
           "isbn",
           "year",
           "genre",
+          "genres",
           "author",
           "pages",
           "copies_total",
@@ -1314,6 +1710,196 @@
         ],
         "title": "Health"
       },
+      "LoanBook": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "LoanBook"
+      },
+      "LoanCreate": {
+        "properties": {
+          "book_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Book Id"
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "User Id"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued At"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Due At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "book_id",
+          "user_id",
+          "due_at"
+        ],
+        "title": "LoanCreate",
+        "examples": [
+          {
+            "book_id": 7,
+            "due_at": "2027-01-15",
+            "user_id": 3
+          }
+        ]
+      },
+      "LoanRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "book": {
+            "$ref": "#/components/schemas/LoanBook"
+          },
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued At"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Due At"
+          },
+          "returned_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "book",
+          "user_id",
+          "issued_at",
+          "due_at",
+          "returned_at"
+        ],
+        "title": "LoanRead"
+      },
+      "LoanReturn": {
+        "properties": {
+          "returned_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Returned At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LoanReturn",
+        "examples": [
+          {
+            "returned_at": "2026-12-20"
+          }
+        ]
+      },
+      "OverdueLoan": {
+        "properties": {
+          "loan_id": {
+            "type": "integer",
+            "title": "Loan Id"
+          },
+          "book_id": {
+            "type": "integer",
+            "title": "Book Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "ticket_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Number"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued At"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Due At"
+          },
+          "days_overdue": {
+            "type": "integer",
+            "title": "Days Overdue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan_id",
+          "book_id",
+          "title",
+          "user_id",
+          "full_name",
+          "ticket_number",
+          "issued_at",
+          "due_at",
+          "days_overdue"
+        ],
+        "title": "OverdueLoan"
+      },
       "Page_AuthorRead_": {
         "properties": {
           "items": {
@@ -1383,6 +1969,76 @@
           "size"
         ],
         "title": "Page[BookRead]"
+      },
+      "Page_LoanRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LoanRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Всего записей, подходящих под фильтр"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "Page[LoanRead]"
+      },
+      "Page_OverdueLoan_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OverdueLoan"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Всего записей, подходящих под фильтр"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "Page[OverdueLoan]"
       },
       "ValidationError": {
         "properties": {

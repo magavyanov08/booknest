@@ -1,12 +1,16 @@
 {
   "info": {
-    "name": "BookNest API (ЛР 7)",
+    "name": "BookNest API (ЛР 8)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:8000"
+    },
+    {
+      "key": "dueDate",
+      "value": "2027-01-15"
     }
   ],
   "item": [
@@ -159,7 +163,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Пикник на обочине\",\n  \"isbn\": \"9785170000012\",\n  \"year\": 1972,\n  \"genre\": \"sci-fi\",\n  \"author_id\": 9,\n  \"pages\": 256,\n  \"copies_total\": 2,\n  \"copies_available\": 1,\n  \"description\": \"\"\n}",
+          "raw": "{\n  \"title\": \"Пикник на обочине\",\n  \"isbn\": \"9785170000012\",\n  \"year\": 1972,\n  \"genre\": \"sci-fi\",\n  \"author_id\": 5,\n  \"pages\": 256,\n  \"copies_total\": 1,\n  \"copies_available\": 1,\n  \"description\": \"\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -191,7 +195,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Пикник на обочине\",\n  \"isbn\": \"9785170000012\",\n  \"year\": 1972,\n  \"genre\": \"sci-fi\",\n  \"author_id\": 9,\n  \"pages\": 256,\n  \"copies_total\": 2,\n  \"copies_available\": 1,\n  \"description\": \"\"\n}",
+          "raw": "{\n  \"title\": \"Пикник на обочине\",\n  \"isbn\": \"9785170000012\",\n  \"year\": 1972,\n  \"genre\": \"sci-fi\",\n  \"author_id\": 5,\n  \"pages\": 256,\n  \"copies_total\": 2,\n  \"copies_available\": 1,\n  \"description\": \"\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -223,7 +227,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Пикник на обочине\",\n  \"isbn\": \"9785170000029\",\n  \"year\": 3000,\n  \"genre\": \"sci-fi\",\n  \"author_id\": 9,\n  \"pages\": 256,\n  \"copies_total\": 2,\n  \"copies_available\": 5,\n  \"description\": \"\"\n}",
+          "raw": "{\n  \"title\": \"Пикник на обочине\",\n  \"isbn\": \"9785170000029\",\n  \"year\": 3000,\n  \"genre\": \"sci-fi\",\n  \"author_id\": 5,\n  \"pages\": 256,\n  \"copies_total\": 2,\n  \"copies_available\": 5,\n  \"description\": \"\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -243,7 +247,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/books/41",
+          "raw": "{{baseUrl}}/api/v1/books/31",
           "host": [
             "{{baseUrl}}"
           ],
@@ -251,7 +255,7 @@
             "api",
             "v1",
             "books",
-            "41"
+            "31"
           ]
         },
         "body": {
@@ -266,12 +270,142 @@
       }
     },
     {
-      "name": "Книга: удалить — 204",
+      "name": "Выдача: выдать — 201",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loans",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"book_id\": 31,\n  \"user_id\": 3,\n  \"due_at\": \"{{dueDate}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Выдача: экземпляров нет — 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loans",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"book_id\": 31,\n  \"user_id\": 4,\n  \"due_at\": \"{{dueDate}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Выдача: возврат — 200",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loans/21",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans",
+            "21"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Выдача: повторный возврат — 409",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loans/21",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans",
+            "21"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Книга с историей выдач: удалить — 409",
       "request": {
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/books/41",
+          "raw": "{{baseUrl}}/api/v1/books/31",
           "host": [
             "{{baseUrl}}"
           ],
@@ -279,26 +413,44 @@
             "api",
             "v1",
             "books",
-            "41"
+            "31"
           ]
         }
       }
     },
     {
-      "name": "Книга: удалить повторно — 404",
+      "name": "Выдачи на руках — 200",
       "request": {
-        "method": "DELETE",
+        "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/books/41",
+          "raw": "{{baseUrl}}/api/v1/loans?active=true",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
             "v1",
-            "books",
-            "41"
+            "loans?active=true"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Отчёт о просрочке — 200",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/overdue-loans",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reports",
+            "overdue-loans"
           ]
         }
       }
@@ -337,7 +489,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/authors/2",
+          "raw": "{{baseUrl}}/api/v1/authors/1",
           "host": [
             "{{baseUrl}}"
           ],
@@ -345,7 +497,7 @@
             "api",
             "v1",
             "authors",
-            "2"
+            "1"
           ]
         }
       }
@@ -356,7 +508,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/authors/2/books",
+          "raw": "{{baseUrl}}/api/v1/authors/1/books",
           "host": [
             "{{baseUrl}}"
           ],
@@ -364,7 +516,7 @@
             "api",
             "v1",
             "authors",
-            "2",
+            "1",
             "books"
           ]
         }
@@ -445,7 +597,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/authors/33",
+          "raw": "{{baseUrl}}/api/v1/authors/6",
           "host": [
             "{{baseUrl}}"
           ],
@@ -453,7 +605,7 @@
             "api",
             "v1",
             "authors",
-            "33"
+            "6"
           ]
         },
         "body": {
@@ -473,7 +625,7 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/authors/2",
+          "raw": "{{baseUrl}}/api/v1/authors/1",
           "host": [
             "{{baseUrl}}"
           ],
@@ -481,7 +633,7 @@
             "api",
             "v1",
             "authors",
-            "2"
+            "1"
           ]
         }
       }
@@ -492,7 +644,7 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/authors/33",
+          "raw": "{{baseUrl}}/api/v1/authors/6",
           "host": [
             "{{baseUrl}}"
           ],
@@ -500,7 +652,7 @@
             "api",
             "v1",
             "authors",
-            "33"
+            "6"
           ]
         }
       }

@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 
 def test_authors_crud(client: TestClient):
-    created = client.post("/api/v1/authors", json={"name": "  Урсула Ле Гуин  "})
+    created = client.post("/api/v1/authors", json={"name": "  лев толстой  "})
     assert created.status_code == 409
     created = client.post("/api/v1/authors", json={"name": "Кир Булычёв"})
     assert created.status_code == 201
@@ -13,14 +13,14 @@ def test_authors_crud(client: TestClient):
 
 
 def test_author_books_and_delete_conflict(client: TestClient):
-    books = client.get("/api/v1/authors/2/books").json()
-    assert books["total"] == 2
+    books = client.get("/api/v1/authors/1/books").json()
+    assert books["total"] == 6
     assert {item["author"]["name"] for item in books["items"]} == {"Фёдор Достоевский"}
-    assert client.delete("/api/v1/authors/2").status_code == 409
+    assert client.delete("/api/v1/authors/1").status_code == 409
     assert client.get("/api/v1/authors/999/books").status_code == 404
 
 
 def test_authors_pagination_uses_same_dependency(client: TestClient):
-    body = client.get("/api/v1/authors", params={"size": 10, "page": 4}).json()
-    assert (body["total"], body["page"], len(body["items"])) == (32, 4, 2)
+    body = client.get("/api/v1/authors", params={"size": 2, "page": 3}).json()
+    assert (body["total"], body["page"], len(body["items"])) == (5, 3, 1)
     assert client.get("/api/v1/authors", params={"size": 0}).status_code == 422

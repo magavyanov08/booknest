@@ -1,0 +1,13 @@
+$ alembic downgrade -1
+INFO  [alembic.runtime.migration] Running downgrade 0003 -> 0002, overdue loans view
+$ alembic downgrade -1
+INFO  [alembic.runtime.migration] Running downgrade 0002 -> 0001, search indexes
+$ alembic current
+0001
+$ alembic upgrade head
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, search indexes
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, overdue loans view
+$ alembic current
+0003 (head)
+$ alembic check
+No new upgrade operations detected.
