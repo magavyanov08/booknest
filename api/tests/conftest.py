@@ -1,6 +1,8 @@
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
+
+os.environ.setdefault("BOOKNEST_SECRET_KEY", "test-only-secret-key-not-used-anywhere-else-0123456789")
 
 import psycopg
 import pytest
@@ -66,3 +68,23 @@ def new_book() -> dict[str, object]:
         "copies_total": 2,
         "copies_available": 1,
     }
+
+
+@pytest.fixture
+def token_for(client: TestClient) -> Callable[[str], dict[str, str]]:
+    def login(email: str, password: str = "BookNest2026") -> dict[str, str]:
+        response = client.post("/api/v1/auth/token", data={"username": email, "password": password})
+        assert response.status_code == 200, response.text
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    return login
+
+
+@pytest.fixture
+def librarian(token_for: Callable[[str], dict[str, str]]) -> dict[str, str]:
+    return token_for("librarian@booknest.local")
+
+
+@pytest.fixture
+def member(token_for: Callable[[str], dict[str, str]]) -> dict[str, str]:
+    return token_for("member3@booknest.local")
