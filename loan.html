@@ -4,52 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Оформление выдачи — BookNest</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="js/theme.js" defer></script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta name="description" content="Форма оформления выдачи книги в книжном клубе BookNest: данные читателя, выбор книги и срока возврата.">
 </head>
-<body>
-  <header>
-    <p><a href="index.html">BookNest</a> — книжный клуб университета</p>
-    <nav aria-label="Основная навигация">
-      <ul>
+<body class="page">
+  <header class="site-header">
+    <p class="site-header__logo"><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <ul class="site-nav__list">
         <li><a href="index.html">Каталог</a></li>
         <li><a href="book.html">Книга недели</a></li>
         <li><a href="loan.html" aria-current="page">Оформить выдачу</a></li>
         <li><a href="profile.html">Мой профиль</a></li>
       </ul>
     </nav>
+    <button type="button" class="theme-toggle" aria-pressed="false" hidden>Тёмная тема</button>
   </header>
 
-  <main>
+  <main class="page__main page__main--narrow">
     <h1>Оформление выдачи книги</h1>
     <p>Поля, отмеченные звёздочкой (*), обязательны. Книгу можно взять на срок до 30 дней.</p>
 
-    <form action="loan.html" method="post">
-      <fieldset>
+    <form class="form" action="loan.html" method="post">
+      <fieldset class="form__group">
         <legend>Читатель</legend>
-        <p>
+        <p class="field">
           <label for="full-name">Фамилия и имя *</label>
           <input type="text" id="full-name" name="full_name" autocomplete="name" required minlength="3" maxlength="100">
         </p>
-        <p>
+        <p class="field">
           <label for="student-id">Номер студенческого билета *</label>
           <input type="text" id="student-id" name="student_id" required pattern="[0-9]{8}" inputmode="numeric" aria-describedby="student-id-hint">
-          <small id="student-id-hint">8 цифр, без пробелов</small>
+          <small class="field__hint" id="student-id-hint">8 цифр, без пробелов</small>
         </p>
-        <p>
+        <p class="field">
           <label for="email">Электронная почта *</label>
           <input type="email" id="email" name="email" autocomplete="email" required maxlength="120">
         </p>
-        <p>
+        <p class="field">
           <label for="phone">Телефон</label>
           <input type="tel" id="phone" name="phone" autocomplete="tel" pattern="\+?[0-9 ()\-]{10,18}" aria-describedby="phone-hint">
-          <small id="phone-hint">Например, +7 701 123 45 67</small>
+          <small class="field__hint" id="phone-hint">Например, +7 701 123 45 67</small>
         </p>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="form__group">
         <legend>Книга и срок</legend>
-        <p>
+        <p class="field">
           <label for="book">Книга *</label>
           <select id="book" name="book" required>
             <option value="">Выберите книгу</option>
@@ -60,48 +63,48 @@
             <option value="hobbit">Хоббит — Джон Р. Р. Толкин</option>
           </select>
         </p>
-        <p>
+        <p class="field">
           <label for="start-date">Дата выдачи *</label>
           <input type="date" id="start-date" name="start_date" required min="2026-01-01" max="2027-12-31">
         </p>
-        <p>
+        <p class="field">
           <label for="days">Срок, дней *</label>
           <input type="number" id="days" name="days" required min="1" max="30" step="1" value="14">
         </p>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="form__group">
         <legend>Способ получения *</legend>
-        <p>
+        <p class="field field--check">
           <input type="radio" id="pickup-library" name="pickup" value="library" required checked>
           <label for="pickup-library">Забрать в библиотеке клуба</label>
         </p>
-        <p>
+        <p class="field field--check">
           <input type="radio" id="pickup-meeting" name="pickup" value="meeting">
           <label for="pickup-meeting">Получить на ближайшей встрече клуба</label>
         </p>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="form__group">
         <legend>Дополнительно</legend>
-        <p>
+        <p class="field">
           <label for="comment">Комментарий для библиотекаря</label>
           <textarea id="comment" name="comment" rows="4" maxlength="500"></textarea>
         </p>
-        <p>
+        <p class="field field--check">
           <input type="checkbox" id="rules" name="rules" value="accepted" required>
           <label for="rules">Я ознакомлен с правилами клуба и обязуюсь вернуть книгу в срок *</label>
         </p>
       </fieldset>
 
-      <p>
-        <button type="submit">Оформить выдачу</button>
-        <button type="reset">Очистить форму</button>
+      <p class="form__actions">
+        <button type="submit" class="button">Оформить выдачу</button>
+        <button type="reset" class="button button--ghost">Очистить форму</button>
       </p>
     </form>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
     <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
   </footer>
