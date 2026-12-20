@@ -57,6 +57,36 @@ npm run dev                       # http://localhost:5173
 
 Учётные записи из `db/seed.sql`, пароль `BookNest2026`: `librarian@booknest.local` (библиотекарь), `member3@booknest.local` … `member10@booknest.local` (читатели). Новые читатели регистрируются на `/register`.
 
+## Запуск в Docker
+
+Нужен только Docker с Compose v2.
+
+```bash
+cp .env.example .env              # задать POSTGRES_PASSWORD и BOOKNEST_SECRET_KEY
+docker compose up -d --build      # db → api (миграции при старте) → web
+docker compose --profile seed run --rm seed   # по желанию: демонстрационные данные
+```
+
+Приложение — http://localhost:8080 (единственный опубликованный порт; API доступен через тот же адрес по `/api`). Данные PostgreSQL хранятся в именованном томе `pgdata` и переживают `docker compose down` / `up`; полностью удалить — `docker compose down -v`.
+
+Переменные корневого `.env` (Compose):
+
+| Переменная | Обязательна | Назначение |
+|---|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | да | учётная запись и база PostgreSQL; из них собирается `BOOKNEST_DATABASE_URL` для API (хост — имя сервиса `db`) |
+| `BOOKNEST_SECRET_KEY` | да | ключ подписи JWT |
+| `BOOKNEST_CORS_ORIGINS` | да | JSON-список источников; при работе через Nginx клиент и API на одном источнике |
+| `BOOKNEST_ACCESS_TOKEN_MINUTES`, `BOOKNEST_REFRESH_TOKEN_DAYS` | нет | сроки жизни токенов (20 мин и 7 дней) |
+| `WEB_PORT` | нет | порт на хосте (8080) |
+| `WEB_BIND` | нет | адрес публикации порта: `127.0.0.1` (по умолчанию, за внешним Nginx) или `0.0.0.0` |
+
+| Сервис | Образ | Что делает |
+|---|---|---|
+| `db` | `postgres:16-alpine` | база данных, том `pgdata`, healthcheck `pg_isready` |
+| `api` | `api/Dockerfile` | `alembic upgrade head`, затем uvicorn от непривилегированного пользователя; healthcheck `/health` |
+| `web` | `web/Dockerfile` (multi-stage: Node → Nginx) | раздаёт сборку, `try_files` для маршрутов SPA, проксирует `/api` в `api:8000` |
+| `seed` | `postgres:16-alpine`, профиль `seed` | однократно загружает `db/seed.sql` |
+
 ## Тесты
 
 ```bash
