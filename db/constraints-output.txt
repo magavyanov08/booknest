@@ -1,0 +1,18 @@
+1. Доступных экземпляров больше, чем всего
+psql:db/constraints-check.sql:4: ERROR:  new row for relation "books" violates check constraint "books_copies_available_range"
+DETAIL:  Failing row contains (31, Тест, 9785010000001, 2000, 1, 100, 1, 3, null, , 2026-12-20 00:31:48.359819+05, 2026-12-20 00:31:48.359819+05).
+2. Выдача несуществующей книги
+psql:db/constraints-check.sql:6: ERROR:  insert or update on table "loans" violates foreign key constraint "loans_book_id_fkey"
+DETAIL:  Key (book_id)=(999) is not present in table "books".
+3. Дата возврата раньше даты выдачи
+psql:db/constraints-check.sql:8: ERROR:  new row for relation "loans" violates check constraint "loans_due_after_issue"
+DETAIL:  Failing row contains (22, 2, 3, 2026-12-10, 2026-12-01, null).
+4. Второй основной жанр у одной книги
+psql:db/constraints-check.sql:10: ERROR:  duplicate key value violates unique constraint "book_genres_one_primary"
+DETAIL:  Key (book_id)=(1) already exists.
+5. Удаление автора, у которого есть книги
+psql:db/constraints-check.sql:12: ERROR:  update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books"
+DETAIL:  Key (id)=(1) is still referenced from table "books".
+6. E-mail без домена и неизвестная роль
+psql:db/constraints-check.sql:14: ERROR:  new row for relation "users" violates check constraint "users_email_format"
+DETAIL:  Failing row contains (11, reader@local, x, admin, t, 2026-12-20 00:31:48.364386+05).
