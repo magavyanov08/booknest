@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
   --color-bg: light-dark(#faf7f2, #16181d);
   --color-surface: light-dark(#fff, #1f232b);
@@ -39,12 +39,6 @@
   --control-height: 2.75rem;
   --focus-ring: 3px solid var(--color-focus);
   --transition: 150ms ease;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-  }
 }
 
 :root[data-theme="light"] { color-scheme: light; }
