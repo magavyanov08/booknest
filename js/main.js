@@ -1,69 +1,120 @@
-import { BOOKS, GENRES } from './data/books.js';
+import { searchBooks } from './api/books.js';
+import { isAbortError } from './api/client.js';
 import {
   DEFAULT_FILTERS,
   filtersToHash,
   hashToFilters,
-  pickBooks,
-  removeId,
+  isQueryTooShort,
   sanitizeFilters,
-  sanitizeIds,
-  selectBooks,
-  toggleId,
 } from './lib/books.js';
+import { debounce } from './lib/debounce.js';
+import { removeBook, sanitizeWishlist, toggleBook } from './lib/wishlist.js';
 import { loadSaved, save } from './storage.js';
 import { render } from './ui/render.js';
 
+const SEARCH_DELAY_MS = 350;
+const INITIAL_FILTERS = Object.freeze({ ...DEFAULT_FILTERS, query: 'tolkien' });
+
+const $ = (selector) => document.querySelector(selector);
+
 const view = {
-  form: document.querySelector('.filters__form'),
-  count: document.querySelector('[data-role="count"]'),
-  grid: document.querySelector('[data-role="grid"]'),
-  empty: document.querySelector('[data-role="empty"]'),
-  wishlistCount: document.querySelector('[data-role="wishlist-count"]'),
-  wishlistSummary: document.querySelector('[data-role="wishlist-summary"]'),
-  wishlistList: document.querySelector('[data-role="wishlist-list"]'),
-  wishlistActions: document.querySelector('[data-role="wishlist-actions"]'),
-  importInput: document.querySelector('[data-role="import"]'),
-  status: document.querySelector('[data-role="status"]'),
+  form: $('.filters__form'),
+  results: $('.catalog__results'),
+  count: $('[data-role="count"]'),
+  panels: {
+    loading: $('[data-state="loading"]'),
+    success: $('[data-state="success"]'),
+    empty: $('[data-state="empty"]'),
+    error: $('[data-state="error"]'),
+  },
+  grid: $('[data-role="grid"]'),
+  pageInfo: $('[data-role="page-info"]'),
+  prev: $('[data-action="page-prev"]'),
+  next: $('[data-action="page-next"]'),
+  emptyTitle: $('[data-role="empty-title"]'),
+  emptyText: $('[data-role="empty-text"]'),
+  errorTitle: $('[data-role="error-title"]'),
+  errorText: $('[data-role="error-text"]'),
+  wishlistCount: $('[data-role="wishlist-count"]'),
+  wishlistSummary: $('[data-role="wishlist-summary"]'),
+  wishlistList: $('[data-role="wishlist-list"]'),
+  wishlistActions: $('[data-role="wishlist-actions"]'),
+  importInput: $('[data-role="import"]'),
+  status: $('[data-role="status"]'),
 };
 
-function derive({ filters, wishlist }) {
-  return {
-    filters,
-    wishlist,
-    visible: selectBooks(BOOKS, filters),
-    wishlistBooks: pickBooks(BOOKS, wishlist),
-  };
-}
+const saved = loadSaved();
 
-function initialState() {
-  const saved = loadSaved();
-  const fromHash = hashToFilters(location.hash);
-  return derive({
-    filters: sanitizeFilters(fromHash ?? saved.filters, GENRES),
-    wishlist: sanitizeIds(saved.wishlist, BOOKS),
-  });
-}
+let state = {
+  filters: sanitizeFilters(hashToFilters(location.hash) ?? saved.filters ?? INITIAL_FILTERS),
+  status: 'loading',
+  emptyReason: '',
+  books: [],
+  total: 0,
+  error: null,
+  online: navigator.onLine,
+  wishlist: sanitizeWishlist(saved.wishlist),
+};
 
-let state = initialState();
+let controller = null;
 
-function update(patch) {
-  state = derive({ ...state, ...patch });
+function setState(patch) {
+  state = { ...state, ...patch };
   render(state, view);
   save(state);
   const hash = filtersToHash(state.filters);
-  if (hash !== location.hash && !(hash === '' && location.hash === '')) {
+  if (hash !== location.hash) {
     history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
   }
 }
 
-function readFilters(form) {
-  const { q, genre, sort, available } = form.elements;
-  return sanitizeFilters({
-    query: q.value,
-    genre: genre.value,
-    sort: sort.value,
-    onlyAvailable: available.checked,
-  }, GENRES);
+async function load() {
+  controller?.abort();
+  searchDebounced.cancel();
+
+  if (isQueryTooShort(state.filters.query)) {
+    controller = null;
+    setState({ status: 'empty', emptyReason: 'short', books: [], total: 0, error: null });
+    return;
+  }
+
+  const current = new AbortController();
+  controller = current;
+  setState({ status: 'loading', error: null });
+
+  let next = null;
+  try {
+    const { books, total } = await searchBooks(state.filters, { signal: current.signal });
+    next = books.length > 0
+      ? { status: 'success', books, total, emptyReason: '' }
+      : { status: 'empty', books: [], total: 0, emptyReason: 'nothing' };
+  } catch (error) {
+    if (!isAbortError(error)) {
+      next = { status: 'error', error, books: [], total: 0 };
+    }
+  } finally {
+    if (controller === current) {
+      controller = null;
+      if (next) setState(next);
+    }
+  }
+}
+
+const searchDebounced = debounce(load, SEARCH_DELAY_MS);
+
+function readFilters() {
+  const { q, genre, sort } = view.form.elements;
+  return sanitizeFilters({ query: q.value, genre: genre.value, sort: sort.value, page: 1 });
+}
+
+function changePage(delta) {
+  setState({ filters: { ...state.filters, page: Math.max(1, state.filters.page + delta) } });
+  view.results.scrollIntoView({ block: 'start' });
+  load();
+}
+
+function findBook(id) {
+  return state.books.find((book) => book.id === id) ?? state.wishlist.find((book) => book.id === id);
 }
 
 function announce(message) {
@@ -84,35 +135,61 @@ function exportWishlist() {
 async function importWishlist(file) {
   try {
     const parsed = JSON.parse(await file.text());
-    const ids = sanitizeIds(parsed?.wishlist, BOOKS);
-    update({ wishlist: ids });
-    announce(`Импортировано книг: ${ids.length}.`);
+    const wishlist = sanitizeWishlist(parsed?.wishlist);
+    setState({ wishlist });
+    announce(`Импортировано книг: ${wishlist.length}.`);
   } catch {
     announce('Не удалось прочитать файл: ожидается JSON, сохранённый кнопкой «Экспорт».');
   }
 }
 
-view.form.addEventListener('input', () => update({ filters: readFilters(view.form) }));
-view.form.addEventListener('submit', (event) => event.preventDefault());
+view.form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  setState({ filters: readFilters() });
+  load();
+});
+
+view.form.addEventListener('input', (event) => {
+  setState({ filters: readFilters() });
+  if (event.target.name === 'q') {
+    searchDebounced();
+  } else {
+    load();
+  }
+});
+
 view.form.addEventListener('reset', (event) => {
   event.preventDefault();
-  update({ filters: { ...DEFAULT_FILTERS } });
+  view.form.elements.q.value = INITIAL_FILTERS.query;
+  setState({ filters: { ...INITIAL_FILTERS } });
+  load();
 });
 
 document.addEventListener('click', (event) => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
-  const id = Number(target.dataset.id);
+  const { id } = target.dataset;
 
   switch (target.dataset.action) {
-    case 'toggle-wish':
-      update({ wishlist: toggleId(state.wishlist, id) });
+    case 'toggle-wish': {
+      const book = findBook(id);
+      if (book) setState({ wishlist: toggleBook(state.wishlist, book) });
       break;
+    }
     case 'remove-wish':
-      update({ wishlist: removeId(state.wishlist, id) });
+      setState({ wishlist: removeBook(state.wishlist, id) });
+      break;
+    case 'retry':
+      load();
+      break;
+    case 'page-prev':
+      changePage(-1);
+      break;
+    case 'page-next':
+      changePage(1);
       break;
     case 'reset-filters':
-      update({ filters: { ...DEFAULT_FILTERS } });
+      view.form.reset();
       break;
     case 'export':
       exportWishlist();
@@ -128,9 +205,16 @@ view.importInput.addEventListener('change', () => {
   view.importInput.value = '';
 });
 
+window.addEventListener('online', () => setState({ online: true }));
+window.addEventListener('offline', () => setState({ online: false }));
+
 window.addEventListener('hashchange', () => {
   const fromHash = hashToFilters(location.hash);
-  if (fromHash) update({ filters: sanitizeFilters(fromHash, GENRES) });
+  if (fromHash) {
+    setState({ filters: sanitizeFilters(fromHash) });
+    load();
+  }
 });
 
-update({});
+view.form.elements.q.value = state.filters.query;
+load();

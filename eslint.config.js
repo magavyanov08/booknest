@@ -18,10 +18,17 @@ export default [
     },
   },
   {
+    files: ['js/**/*.js'],
+    ignores: ['js/api/**'],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Сетевые запросы выполняются только в js/api/.' }],
+    },
+  },
+  {
     files: ['js/lib/**/*.js'],
     rules: {
       'no-param-reassign': ['error', { props: true }],
-      'no-restricted-globals': ['error', 'document', 'window', 'localStorage', 'location'],
+      'no-restricted-globals': ['error', 'fetch', 'document', 'window', 'localStorage', 'location'],
     },
   },
   {

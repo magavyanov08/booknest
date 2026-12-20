@@ -1,81 +1,127 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOOKS, GENRES } from '../js/data/books.js';
+import { readFile } from 'node:fs/promises';
 import {
+  authorKeys,
   DEFAULT_FILTERS,
-  filterBooks,
+  describeError,
   filtersToHash,
   hashToFilters,
+  isQueryTooShort,
+  isValidWorkId,
+  mapSearchResponse,
+  mapWork,
   sanitizeFilters,
-  sanitizeIds,
-  selectBooks,
-  sortBooks,
-  splitByQuery,
-  toggleId,
+  searchParams,
+  totalPages,
+  workIdFromKey,
 } from '../js/lib/books.js';
+import { removeBook, sanitizeWishlist, toggleBook } from '../js/lib/wishlist.js';
+import { debounce } from '../js/lib/debounce.js';
 
-test('набор данных: 40 книг, 5 жанров, все поля на месте', () => {
-  assert.equal(BOOKS.length, 40);
-  assert.equal(new Set(BOOKS.map((b) => b.genre)).size, 5);
-  for (const book of BOOKS) {
-    assert.deepEqual(Object.keys(book).sort(), ['author', 'available', 'genre', 'id', 'rating', 'title', 'year']);
-    assert.ok(Object.hasOwn(GENRES, book.genre));
-  }
+const fixture = JSON.parse(await readFile(new URL('./fixtures/search-tolkien.json', import.meta.url), 'utf8'));
+
+test('ответ поиска Open Library преобразуется в карточки', () => {
+  const { total, books } = mapSearchResponse(fixture);
+  assert.equal(total, 2146);
+  assert.equal(books.length, 20);
+  assert.deepEqual(books[0], {
+    id: 'OL27482W',
+    title: 'The Hobbit',
+    author: 'J.R.R. Tolkien',
+    year: 1937,
+    coverId: 14627509,
+    rating: 4.3,
+    editions: 483,
+  });
 });
 
-test('поиск регистронезависимый, по названию и автору, ё = е', () => {
-  assert.deepEqual(filterBooks(BOOKS, { query: 'ДЮНА' }).map((b) => b.id), [10]);
-  assert.equal(filterBooks(BOOKS, { query: 'оруэлл' }).length, 2);
-  assert.equal(filterBooks(BOOKS, { query: 'федор' }).length, 2);
-  assert.equal(filterBooks(BOOKS, { query: '   ' }).length, 40);
-  assert.equal(filterBooks(BOOKS, { query: 'такой книги нет' }).length, 0);
+test('неполные и пустые ответы не ломают преобразование', () => {
+  assert.deepEqual(mapSearchResponse({}), { total: 0, books: [] });
+  assert.deepEqual(mapSearchResponse(null), { total: 0, books: [] });
+  const { books } = mapSearchResponse({ numFound: 1, docs: [{ key: '/works/OL1W' }] });
+  assert.equal(books[0].author, 'Автор неизвестен');
+  assert.equal(books[0].coverId, null);
+  assert.equal(books[0].rating, null);
 });
 
-test('фильтры работают в комбинации', () => {
-  const result = filterBooks(BOOKS, { query: 'толкин', genre: 'fantasy', onlyAvailable: true });
-  assert.deepEqual(result.map((b) => b.id), [19]);
+test('детали книги: описание строкой или объектом, авторы, рейтинг', () => {
+  const work = {
+    key: '/works/OL893414W',
+    title: 'Dune',
+    description: { type: '/type/text', value: ' Arrakis ' },
+    covers: [-1, 11481354],
+    subjects: ['Science fiction', 42],
+    authors: [{ author: { key: '/authors/OL79034A' } }, { author: { key: 'bad' } }],
+  };
+  assert.deepEqual(authorKeys(work), ['/authors/OL79034A']);
+  const book = mapWork(work, { authors: ['Frank Herbert'], ratings: { summary: { average: 4.3242, count: 475 } } });
+  assert.equal(book.description, 'Arrakis');
+  assert.equal(book.coverId, 11481354);
+  assert.deepEqual(book.subjects, ['Science fiction']);
+  assert.equal(book.rating, 4.3);
+  assert.equal(book.ratingCount, 475);
 });
 
-test('сортировка не мутирует исходный массив', () => {
-  const input = [...BOOKS];
-  const sorted = sortBooks(input, 'year');
-  assert.notEqual(sorted, input);
-  assert.deepEqual(input, [...BOOKS]);
-  assert.equal(sorted[0].year, Math.max(...BOOKS.map((b) => b.year)));
-  assert.equal(sortBooks(BOOKS, 'rating')[0].rating, 4.9);
-  assert.equal(sortBooks(BOOKS, 'title')[0].title, '1984');
+test('параметры запроса: страница, лимит 20, жанр и сортировка', () => {
+  const params = searchParams({ query: ' dune ', genre: 'Fantasy', sort: 'rating', page: 3 });
+  assert.equal(params.q, 'dune');
+  assert.equal(params.subject, 'Fantasy');
+  assert.equal(params.sort, 'rating');
+  assert.equal(params.page, 3);
+  assert.equal(params.limit, 20);
+  assert.equal(searchParams({ ...DEFAULT_FILTERS, query: 'abc' }).sort, '');
 });
 
-test('selectBooks на трёх наборах входных данных', () => {
-  assert.equal(selectBooks(BOOKS, DEFAULT_FILTERS).length, 40);
-  assert.equal(selectBooks([], DEFAULT_FILTERS).length, 0);
-  assert.deepEqual(selectBooks(BOOKS, { ...DEFAULT_FILTERS, genre: 'detective', sort: 'year' }).map((b) => b.year)[0], 2005);
+test('пагинация и минимальная длина запроса', () => {
+  assert.equal(totalPages(0), 1);
+  assert.equal(totalPages(20), 1);
+  assert.equal(totalPages(21), 2);
+  assert.equal(totalPages(2146), 108);
+  assert.equal(isQueryTooShort('ab'), true);
+  assert.equal(isQueryTooShort('  abc  '), false);
 });
 
-test('toggleId добавляет и убирает id, не мутируя массив', () => {
-  const ids = Object.freeze([1, 2]);
-  assert.deepEqual(toggleId(ids, 3), [1, 2, 3]);
-  assert.deepEqual(toggleId(ids, 1), [2]);
+test('разные сообщения для сети, 4xx и 5xx', () => {
+  assert.match(describeError({ kind: 'network' }).title, /подключения/);
+  assert.match(describeError({ status: 500 }, false).title, /подключения/);
+  assert.match(describeError({ status: 422 }).title, /422/);
+  assert.match(describeError({ status: 404 }).title, /404/);
+  assert.match(describeError({ status: 503 }).title, /503/);
+  assert.notEqual(describeError({ status: 422 }).title, describeError({ status: 503 }).title);
 });
 
-test('защита от испорченных данных из localStorage', () => {
-  assert.deepEqual(sanitizeFilters(null, GENRES), { ...DEFAULT_FILTERS });
-  assert.deepEqual(sanitizeFilters({ genre: 'horror', sort: 'x', onlyAvailable: 'yes' }, GENRES), { ...DEFAULT_FILTERS });
-  assert.deepEqual(sanitizeIds('oops', BOOKS), []);
-  assert.deepEqual(sanitizeIds([1, 1, 999, '2', 3], BOOKS), [1, 3]);
+test('идентификаторы произведений Open Library', () => {
+  assert.equal(workIdFromKey('/works/OL27482W'), 'OL27482W');
+  assert.equal(isValidWorkId('OL27482W'), true);
+  assert.equal(isValidWorkId('../etc'), false);
+  assert.equal(isValidWorkId('OL1A'), false);
 });
 
-test('подсветка делит текст на части без HTML', () => {
-  assert.deepEqual(splitByQuery('Мастер и Маргарита', 'мар'), [
-    { text: 'Мастер и ', match: false },
-    { text: 'Мар', match: true },
-    { text: 'гарита', match: false },
-  ]);
+test('список желаемого: добавление, удаление, защита от мусора', () => {
+  const book = { id: 'OL1W', title: 'A', author: 'B', year: 2000, coverId: null, rating: 4 };
+  const list = Object.freeze([]);
+  const added = toggleBook(list, book);
+  assert.equal(added.length, 1);
+  assert.equal(list.length, 0);
+  assert.deepEqual(toggleBook(added, book), []);
+  assert.deepEqual(removeBook(added, 'OL1W'), []);
+  assert.deepEqual(sanitizeWishlist('oops'), []);
+  assert.equal(sanitizeWishlist([book, book, { id: 'bad', title: 'x', author: 'y' }, null]).length, 1);
 });
 
-test('фильтры синхронизируются с location.hash', () => {
-  const filters = { query: 'лем', genre: 'sci-fi', sort: 'rating', onlyAvailable: true };
+test('фильтры: проверка значений и синхронизация с location.hash', () => {
+  assert.deepEqual(sanitizeFilters(null), { ...DEFAULT_FILTERS });
+  assert.deepEqual(sanitizeFilters({ genre: 'Horror', sort: 'x', page: -2 }), { ...DEFAULT_FILTERS });
+  const filters = { query: 'dune', genre: 'Fantasy', sort: 'new', page: 2 };
   assert.deepEqual(hashToFilters(filtersToHash(filters)), filters);
   assert.equal(hashToFilters('#my-list'), null);
-  assert.equal(filtersToHash(DEFAULT_FILTERS), '');
+});
+
+test('debounce вызывает функцию один раз после паузы', async () => {
+  let calls = 0;
+  const fn = debounce(() => { calls += 1; }, 20);
+  fn(); fn(); fn();
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(calls, 1);
 });

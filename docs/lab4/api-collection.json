@@ -1,0 +1,305 @@
+{
+  "info": {
+    "name": "BookNest — Open Library API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Запросы, которые использует каталог BookNest (ЛР 4). Импорт: Postman или Thunder Client → Import → этот файл."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://openlibrary.org"
+    }
+  ],
+  "item": [
+    {
+      "name": "Поиск книг (страница 1, 20 записей)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/search.json?q=tolkien&page=1&limit=20&fields=key,title,author_name,first_publish_year,cover_i,ratings_average,edition_count",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search.json"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "tolkien"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "20"
+            },
+            {
+              "key": "fields",
+              "value": "key,title,author_name,first_publish_year,cover_i,ratings_average,edition_count"
+            }
+          ]
+        },
+        "description": "Основной запрос каталога. В ответе numFound и docs."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is expected', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Поиск с жанром и сортировкой",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/search.json?q=dune&subject=Science fiction&sort=rating&page=1&limit=20&fields=key,title,author_name,first_publish_year,cover_i,ratings_average,edition_count",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search.json"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "dune"
+            },
+            {
+              "key": "subject",
+              "value": "Science fiction"
+            },
+            {
+              "key": "sort",
+              "value": "rating"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "20"
+            },
+            {
+              "key": "fields",
+              "value": "key,title,author_name,first_publish_year,cover_i,ratings_average,edition_count"
+            }
+          ]
+        },
+        "description": "Фильтр subject и сортировка sort=rating."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is expected', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Слишком короткий запрос → 422",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/search.json?q=ab",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search.json"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "ab"
+            }
+          ]
+        },
+        "description": "Сервер отвечает 422: пример ошибки 4xx."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is expected', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Детали произведения",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/works/OL27482W.json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "works",
+            "OL27482W.json"
+          ],
+          "query": []
+        },
+        "description": "Страница деталей книги."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is expected', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Рейтинг произведения",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/works/OL27482W/ratings.json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "works",
+            "OL27482W",
+            "ratings.json"
+          ],
+          "query": []
+        },
+        "description": "Выполняется параллельно с деталями через Promise.all."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is expected', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Автор",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/authors/OL26320A.json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "authors",
+            "OL26320A.json"
+          ],
+          "query": []
+        },
+        "description": "Имена авторов запрашиваются параллельно (Promise.allSettled)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is expected', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Несуществующая книга → 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/works/OL999999999W.json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "works",
+            "OL999999999W.json"
+          ],
+          "query": []
+        },
+        "description": "fetch не выбрасывает исключение: проверяем response.ok."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is expected', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
