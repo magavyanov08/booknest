@@ -29,7 +29,7 @@ def test_member_cannot_borrow_for_someone_else(client: TestClient, member: dict[
 def test_librarian_must_choose_reader(client: TestClient, librarian: dict[str, str]):
     response = client.post("/api/v1/loans", json={"book_id": 2, "due_at": due()}, headers=librarian)
     assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["body", "user_id"]
+    assert response.json()["details"][0]["field"] == "user_id"
 
 
 def test_no_free_copies_is_409_and_nothing_changes(
@@ -41,22 +41,22 @@ def test_no_free_copies_is_409_and_nothing_changes(
     assert first.status_code == 201
     second = client.post("/api/v1/loans", json={"book_id": book_id, "user_id": 4, "due_at": due()}, headers=librarian)
     assert second.status_code == 409
-    assert second.json() == {"detail": "Свободных экземпляров этой книги нет"}
+    assert second.json()["message"] == "Свободных экземпляров этой книги нет"
     assert available(client, book_id) == 0
 
 
 def test_same_reader_cannot_hold_two_copies(client: TestClient, member: dict[str, str]):
     assert client.post("/api/v1/loans", json={"book_id": 7, "due_at": due()}, headers=member).status_code == 201
     second = client.post("/api/v1/loans", json={"book_id": 7, "due_at": due()}, headers=member)
-    assert second.json()["detail"] == "У читателя уже есть экземпляр этой книги"
+    assert second.json()["message"] == "У читателя уже есть экземпляр этой книги"
 
 
 def test_loan_period_validation(client: TestClient, member: dict[str, str]):
     response = client.post("/api/v1/loans", json={"book_id": 7, "due_at": due(90)}, headers=member)
     assert response.status_code == 422
-    assert response.json()["detail"][0]["msg"] == "Срок выдачи не может превышать 60 дней"
+    assert response.json()["details"][0]["message"] == "Срок выдачи не может превышать 60 дней"
     missing = client.post("/api/v1/loans", json={"book_id": 999, "due_at": due()}, headers=member)
-    assert missing.json()["detail"][0]["loc"] == ["body", "book_id"]
+    assert missing.json()["details"][0]["field"] == "book_id"
 
 
 def test_member_returns_own_loan(client: TestClient, member: dict[str, str]):

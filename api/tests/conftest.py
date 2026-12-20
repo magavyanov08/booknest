@@ -3,6 +3,11 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 os.environ.setdefault("BOOKNEST_SECRET_KEY", "test-only-secret-key-not-used-anywhere-else-0123456789")
+os.environ.setdefault("BOOKNEST_CORS_ORIGINS", '["http://localhost:5173"]')
+os.environ.setdefault(
+    "BOOKNEST_DATABASE_URL",
+    os.environ.get("BOOKNEST_TEST_DATABASE_URL", "postgresql+psycopg://postgres@localhost:5432/booknest_test"),
+)
 
 import psycopg
 import pytest

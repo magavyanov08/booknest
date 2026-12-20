@@ -4,6 +4,8 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
 
+from app.core.request_id import current_request_id
+
 logger = logging.getLogger("booknest.requests")
 
 
@@ -12,5 +14,12 @@ async def log_requests(request: Request, call_next: Callable[[Request], Awaitabl
     response = await call_next(request)
     elapsed_ms = (time.perf_counter() - started) * 1000
     response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.1f}"
-    logger.info("%s %s -> %s %.1f ms", request.method, request.url.path, response.status_code, elapsed_ms)
+    logger.info(
+        "[%s] %s %s -> %s %.1f ms",
+        current_request_id(),
+        request.method,
+        request.url.path,
+        response.status_code,
+        elapsed_ms,
+    )
     return response

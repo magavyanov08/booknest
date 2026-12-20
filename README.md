@@ -1,6 +1,79 @@
 # BookNest
 
-Веб-приложение книжного клуба университета. Сквозной учебный проект по дисциплине «Современные веб-технологии» (WEB 3210).
+Веб-приложение книжного клуба университета: каталог книг, выдачи, роли читателя и библиотекаря. Сквозной учебный проект по дисциплине «Современные веб-технологии» (WEB 3210).
+
+## Стек
+
+| Часть | Технологии |
+|---|---|
+| Клиент (`web/`) | React 19, TypeScript (strict), Vite, React Router 7, react-hook-form + Zod, Vitest + Testing Library |
+| Сервер (`api/`) | Python 3.12+, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, JWT (PyJWT), bcrypt (passlib), pytest, ruff |
+| База данных | PostgreSQL 16 |
+
+## Схема БД
+
+7 таблиц: `authors`, `books`, `genres`, `book_genres` (M:N), `users`, `profiles` (1:1), `loans`. ER-диаграмма, ограничения и обоснование `ON DELETE` — [`db/README.md`](db/README.md). Схема создаётся только миграциями Alembic (`api/migrations`).
+
+## Переменные окружения
+
+Сервер — `api/.env` (образец `api/.env.example`), все переменные с префиксом `BOOKNEST_`:
+
+| Переменная | Обязательна | Назначение |
+|---|---|---|
+| `BOOKNEST_DATABASE_URL` | да | строка подключения SQLAlchemy, например `postgresql+psycopg://booknest:пароль@localhost:5432/booknest` |
+| `BOOKNEST_SECRET_KEY` | да | ключ подписи JWT, получить: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `BOOKNEST_CORS_ORIGINS` | да | JSON-список разрешённых источников, например `["http://localhost:5173"]` |
+| `BOOKNEST_ACCESS_TOKEN_MINUTES` | нет | срок жизни access-токена, 15–30 мин (по умолчанию 20) |
+| `BOOKNEST_REFRESH_TOKEN_DAYS` | нет | срок жизни refresh-токена, 1–7 дней (по умолчанию 7) |
+| `BOOKNEST_SQL_ECHO` | нет | `true` — печатать SQL в журнал |
+| `BOOKNEST_TEST_DATABASE_URL`, `BOOKNEST_TEST_ADMIN_URL` | нет | база для тестов (пересоздаётся) и подключение для её создания |
+
+Клиент — `web/.env` (образец `web/.env.example`):
+
+| Переменная | Назначение |
+|---|---|
+| `API_PROXY_TARGET` | адрес API для dev-proxy Vite, например `http://localhost:8000`; клиент обращается к относительному `/api/v1` |
+
+## Запуск
+
+Нужны Python 3.12+, Node.js 22, PostgreSQL 16.
+
+```bash
+createdb booknest
+
+cd api
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env              # заполнить DATABASE_URL и SECRET_KEY
+alembic upgrade head
+psql -d booknest -f ../db/seed.sql
+uvicorn app.main:app --reload     # http://localhost:8000/docs
+
+cd ../web
+npm ci
+cp .env.example .env
+npm run dev                       # http://localhost:5173
+```
+
+Учётные записи из `db/seed.sql`, пароль `BookNest2026`: `librarian@booknest.local` (библиотекарь), `member3@booknest.local` … `member10@booknest.local` (читатели). Новые читатели регистрируются на `/register`.
+
+## Тесты
+
+```bash
+cd api && ruff check . && ruff format --check . && pytest -q     # нужен доступ к PostgreSQL, база booknest_test создаётся сама
+cd web && npm run lint && npm run typecheck && npx vitest run
+```
+
+## Отчёты
+
+| Работа | Отчёт |
+|---|---|
+| ЛР 6–10 | `docs/lab6a.md`, `docs/lab6b.md`, `docs/lab7.md`, `docs/lab8a.md`, `docs/lab8b.md`, `docs/lab9.md`, `docs/lab10.md` |
+| Практики и ДЗ | `docs/practice-*.md`, `docs/homework-*.md` |
+| Безопасность | `docs/security-review.md` |
+| API | `docs/api-design.md` |
+
+## История лабораторных 1–5
 
 ## Лабораторная работа 1 — Семантический интерфейс (HTML5)
 

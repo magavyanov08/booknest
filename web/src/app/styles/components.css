@@ -890,3 +890,8 @@
   gap: var(--space-3);
   margin-block-start: var(--space-5);
 }
+
+.empty-state__meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

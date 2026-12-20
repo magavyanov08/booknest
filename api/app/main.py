@@ -7,13 +7,14 @@ from app.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.headers import security_headers
 from app.core.logging import log_requests
+from app.core.request_id import assign_request_id
 from app.routers import auth, authors, books, health, loans, users
 
 DESCRIPTION = """
 REST API книжного клуба BookNest: книги, авторы и выдачи. Данные — PostgreSQL, вход — JWT.
 
 * Все ответы со списками — конверт `{items, total, page, size}`.
-* Ошибки — `{"detail": "..."}`; ошибки валидации (422) — список `detail[]` с полями `loc`, `msg`, `type`.
+* Ошибки — единый объект `{code, message, details, request_id}`; идентификатор запроса также в заголовке `X-Request-ID`.
 """
 
 
@@ -25,10 +26,12 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "Authorization"],
+        allow_headers=["Content-Type", "Authorization", "X-Request-ID"],
+        expose_headers=["X-Request-ID"],
     )
     app.middleware("http")(security_headers)
     app.middleware("http")(log_requests)
+    app.middleware("http")(assign_request_id)
     register_error_handlers(app)
     app.include_router(health.router)
     for router in (auth.router, books.router, authors.router, loans.router, users.router):
