@@ -1,0 +1,66 @@
+name: booknest
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER не задан}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD не задан}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB не задан}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      BOOKNEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      BOOKNEST_SECRET_KEY: ${BOOKNEST_SECRET_KEY:?BOOKNEST_SECRET_KEY не задан}
+      BOOKNEST_CORS_ORIGINS: ${BOOKNEST_CORS_ORIGINS:?BOOKNEST_CORS_ORIGINS не задан}
+      BOOKNEST_ACCESS_TOKEN_MINUTES: ${BOOKNEST_ACCESS_TOKEN_MINUTES:-20}
+      BOOKNEST_REFRESH_TOKEN_DAYS: ${BOOKNEST_REFRESH_TOKEN_DAYS:-7}
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+
+  seed:
+    image: postgres:16-alpine
+    profiles: ["seed"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./db/seed.sql:/seed.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/seed.sql"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
