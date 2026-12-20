@@ -88,3 +88,12 @@ routers (HTTP, коды)  →  services (правила)  →  repositories (SQL
 | `pytest` | 23 теста на PostgreSQL 16, в том числе 409 при отсутствии экземпляров, возврат, отчёт по представлению |
 | `alembic upgrade head` на пустой базе, `downgrade -1` ×2, снова `upgrade head`, `alembic check` | успешно |
 | Коллекция запросов | 24 из 24 с ожидаемым кодом |
+
+## Скриншоты
+
+Снимки вывода из `docs/lab8/`.
+
+| | |
+|---|---|
+| ![N+1](lab8/n-plus-one.png)<br>Журнал SQL: 31 → 5 запросов после `selectinload` | ![Миграции](lab8/migrations.png)<br>`alembic upgrade head`, `downgrade -1`, `check` |
+| ![Параллельные выдачи](lab8/concurrent-loans.png)<br>10 одновременных выдач последнего экземпляра: 1×201, 9×409 | |
