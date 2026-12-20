@@ -1,11 +1,13 @@
 import { NavLink } from 'react-router-dom';
 import { UserMenu } from '../features/auth/UserMenu';
+import { useAuth } from '../features/auth/useAuth';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
 import { useWishlist } from '../features/wishlist/store';
 import { Badge } from '../shared/ui/Badge';
 
 export function SiteHeader() {
   const { items } = useWishlist();
+  const { user } = useAuth();
   return (
     <header className="site-header">
       <p className="site-header__logo">
@@ -21,9 +23,16 @@ export function SiteHeader() {
           <li>
             <NavLink to="/new-arrivals">Новинки</NavLink>
           </li>
-          <li>
-            <NavLink to="/books/new">Добавить книгу</NavLink>
-          </li>
+          {user?.role === 'librarian' ? (
+            <li>
+              <NavLink to="/books/new">Добавить книгу</NavLink>
+            </li>
+          ) : null}
+          {user ? (
+            <li>
+              <NavLink to="/loans">{user.role === 'librarian' ? 'Выдачи' : 'Мои выдачи'}</NavLink>
+            </li>
+          ) : null}
           <li>
             <NavLink to="/wishlist">
               Мои книги <Badge value={items.length} label={`В списке: ${items.length}`} />

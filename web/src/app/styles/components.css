@@ -864,3 +864,29 @@
   max-width: 32rem;
   margin-block-end: var(--space-5);
 }
+
+.user-menu__role {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.loan-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-4);
+}
+
+.loan__reader {
+  color: var(--color-text-muted);
+}
+
+.borrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}

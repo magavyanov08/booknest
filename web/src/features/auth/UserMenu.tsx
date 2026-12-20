@@ -14,7 +14,10 @@ export function UserMenu() {
   }
   return (
     <p className="user-menu">
-      <span className="user-menu__name">{user.name}</span>
+      <span className="user-menu__name">
+        {user.full_name}
+        <span className="user-menu__role">{user.role === 'librarian' ? 'библиотекарь' : 'читатель'}</span>
+      </span>
       <Button variant="ghost" onClick={logout}>
         Выйти
       </Button>
