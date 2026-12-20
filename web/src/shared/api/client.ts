@@ -5,19 +5,23 @@ export type ApiErrorKind = 'http' | 'network' | 'parse';
 export interface ErrorInfo {
   status: number;
   kind: ApiErrorKind;
+  message?: string;
+  requestId?: string;
 }
 
 export class ApiError extends Error {
   readonly status: number;
   readonly kind: ApiErrorKind;
   readonly detail: unknown;
+  readonly requestId: string | null;
 
-  constructor(message: string, status: number, kind: ApiErrorKind, detail: unknown = null) {
+  constructor(message: string, status: number, kind: ApiErrorKind, detail: unknown = null, requestId: string | null = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.kind = kind;
     this.detail = detail;
+    this.requestId = requestId;
   }
 }
 
@@ -61,9 +65,20 @@ export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
+function serverMessage(detail: unknown): string | undefined {
+  if (typeof detail !== 'object' || detail === null || !('message' in detail)) return undefined;
+  return typeof detail.message === 'string' ? detail.message : undefined;
+}
+
 export function toErrorInfo(error: unknown): ErrorInfo {
-  if (error instanceof ApiError) return { status: error.status, kind: error.kind };
-  return { status: 0, kind: 'parse' };
+  if (!(error instanceof ApiError)) return { status: 0, kind: 'parse' };
+  const message = serverMessage(error.detail);
+  return {
+    status: error.status,
+    kind: error.kind,
+    ...(message ? { message } : {}),
+    ...(error.requestId ? { requestId: error.requestId } : {}),
+  };
 }
 
 function wait(ms: number, signal?: AbortSignal): Promise<void> {
@@ -152,7 +167,13 @@ export async function request(path: string, options: RequestOptions = {}, attemp
       return request(path, { ...options, retries: retries - 1 }, attempt);
     }
     const detail = await readJson(response).catch(() => null);
-    throw new ApiError(`Сервер ответил кодом ${response.status}`, response.status, 'http', detail);
+    throw new ApiError(
+      `Сервер ответил кодом ${response.status}`,
+      response.status,
+      'http',
+      detail,
+      response.headers.get('X-Request-ID'),
+    );
   }
 
   return readJson(response);

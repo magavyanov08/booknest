@@ -9,19 +9,16 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 export function fieldIssues(error: unknown): FieldIssue[] {
   if (!(error instanceof ApiError) || error.status !== 422 || !isRecord(error.detail)) return [];
-  const detail = error.detail.detail;
-  if (!Array.isArray(detail)) return [];
-  const items: unknown[] = detail;
+  const details = error.detail.details;
+  if (!Array.isArray(details)) return [];
+  const items: unknown[] = details;
   return items.flatMap((item) => {
-    if (!isRecord(item) || !Array.isArray(item.loc) || typeof item.msg !== 'string') return [];
-    const loc: unknown[] = item.loc;
-    const field = loc.at(-1);
-    return typeof field === 'string' ? [{ field, message: item.msg }] : [];
+    if (!isRecord(item) || typeof item.field !== 'string' || typeof item.message !== 'string' || !item.field) return [];
+    return [{ field: item.field, message: item.message }];
   });
 }
 
 export function errorText(error: unknown): string | null {
   if (!(error instanceof ApiError) || !isRecord(error.detail)) return null;
-  const detail = error.detail.detail;
-  return typeof detail === 'string' ? detail : null;
+  return typeof error.detail.message === 'string' ? error.detail.message : null;
 }
