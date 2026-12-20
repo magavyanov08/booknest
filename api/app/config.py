@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     app_name: str = "BookNest API"
     version: str = "1.0.0"
     api_prefix: str = "/api/v1"
-    cors_origins: list[str] = ["http://localhost:5173"]
-    database_url: str = "postgresql+psycopg://postgres@localhost:5432/booknest"
+    cors_origins: list[str]
+    database_url: str
     sql_echo: bool = False
     secret_key: SecretStr
     jwt_algorithm: str = "HS256"

@@ -35,7 +35,7 @@ def test_read_hides_internal_fields(client: TestClient, librarian: dict[str, str
 def test_get_missing_book_is_404(client: TestClient, librarian: dict[str, str]):
     response = client.get("/api/v1/books/999")
     assert response.status_code == 404
-    assert response.json() == {"detail": "Книга не найдена"}
+    assert response.json()["message"] == "Книга не найдена"
 
 
 def test_create_returns_201_and_location_of_record(
@@ -51,7 +51,7 @@ def test_duplicate_isbn_is_409(client: TestClient, librarian: dict[str, str], ne
     client.post("/api/v1/books", json=new_book, headers=librarian)
     response = client.post("/api/v1/books", json={**new_book, "title": "Другая"}, headers=librarian)
     assert response.status_code == 409
-    assert response.json()["detail"] == "Книга с таким ISBN уже существует"
+    assert response.json()["message"] == "Книга с таким ISBN уже существует"
 
 
 def test_constraints_are_422_on_fields(client: TestClient, librarian: dict[str, str], new_book: dict[str, object]):
@@ -61,13 +61,13 @@ def test_constraints_are_422_on_fields(client: TestClient, librarian: dict[str, 
         headers=librarian,
     )
     assert response.status_code == 422
-    fields = {issue["loc"][-1]: issue["msg"] for issue in response.json()["detail"]}
+    fields = {issue["field"]: issue["message"] for issue in response.json()["details"]}
     assert fields == {
         "isbn": "Неверная контрольная цифра ISBN",
         "copies_available": "Доступных экземпляров не может быть больше, чем всего",
     }
     missing_author = client.post("/api/v1/books", json={**new_book, "author_id": 999}, headers=librarian)
-    assert missing_author.json()["detail"][0]["loc"] == ["body", "author_id"]
+    assert missing_author.json()["details"][0]["field"] == "author_id"
 
 
 def test_patch_changes_only_sent_fields(client: TestClient, librarian: dict[str, str]):
@@ -79,7 +79,7 @@ def test_patch_changes_only_sent_fields(client: TestClient, librarian: dict[str,
 def test_patch_checks_cross_field_rule_against_stored_values(client: TestClient, librarian: dict[str, str]):
     response = client.patch("/api/v1/books/1", json={"copies_available": 99}, headers=librarian)
     assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["body", "copies_available"]
+    assert response.json()["details"][0]["field"] == "copies_available"
 
 
 def test_delete_is_204_without_body_then_404(

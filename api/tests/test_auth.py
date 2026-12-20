@@ -34,7 +34,7 @@ def test_same_message_for_any_login_failure(client: TestClient):
     wrong_password = client.post("/api/v1/auth/token", data={"username": "member3@booknest.local", "password": "x1"})
     unknown_email = client.post("/api/v1/auth/token", data={"username": "ghost@booknest.local", "password": "x1"})
     assert wrong_password.status_code == unknown_email.status_code == 401
-    assert wrong_password.json() == unknown_email.json() == {"detail": "Неверный e-mail или пароль"}
+    assert wrong_password.json()["message"] == unknown_email.json()["message"] == "Неверный e-mail или пароль"
 
 
 def test_token_payload_and_refresh(client: TestClient):
