@@ -31,3 +31,7 @@ export function updateBook(id: number, input: Partial<BookInput>): Promise<Book>
 export function listAuthors(signal?: AbortSignal): Promise<Page<AuthorRef>> {
   return request('/authors', { signal, params: { size: 100 } }) as Promise<Page<AuthorRef>>;
 }
+
+export function listBookOptions(signal?: AbortSignal): Promise<Page<Book>> {
+  return request('/books', { signal, params: { size: 50, sort: 'title' } }) as Promise<Page<Book>>;
+}

@@ -54,6 +54,12 @@ export function removeItem(list: readonly WishItem[], id: number): WishItem[] {
   return list.filter((entry) => entry.id !== id);
 }
 
+export function filterWishlist(list: readonly WishItem[], query: string): readonly WishItem[] {
+  const needle = query.trim().toLocaleLowerCase('ru');
+  if (!needle) return list;
+  return list.filter((item) => `${item.title} ${item.author}`.toLocaleLowerCase('ru').includes(needle));
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
@@ -69,16 +75,20 @@ function subscribe(listener: () => void) {
   };
 }
 
+export function toggleWish(item: WishItem) {
+  write(toggleItem(snapshot, item));
+}
+
+export function removeWish(id: number) {
+  write(removeItem(snapshot, id));
+}
+
 export function useWishlist() {
   const items = useSyncExternalStore(subscribe, () => snapshot, () => snapshot);
   return {
     items,
     has: (id: number) => items.some((item) => item.id === id),
-    toggle: (item: WishItem) => {
-      write(toggleItem(snapshot, item));
-    },
-    remove: (id: number) => {
-      write(removeItem(snapshot, id));
-    },
+    toggle: toggleWish,
+    remove: removeWish,
   };
 }

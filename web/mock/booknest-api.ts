@@ -63,20 +63,41 @@ export function isbnChecksumOk(isbn: string): boolean {
   return (10 - (sum % 10)) % 10 === digits[12];
 }
 
+interface Loan {
+  id: number;
+  book_id: number;
+  reader_name: string;
+  reader_email: string;
+  ticket_number: number;
+  issued_at: string;
+  due_date: string;
+}
+
+const LOAN_FIELDS = ['book_id', 'reader_name', 'reader_email', 'ticket_number', 'issued_at', 'due_date'] as const;
+const MAX_LOAN_DAYS = 60;
+const DAY_MS = 86_400_000;
+
 export function createStore() {
   const authors = new Map<number, Author>(seed.authors.map((author) => [author.id, { ...author }]));
   const books = new Map<number, Book>(seed.books.map((book) => [book.id, { ...book, genre: book.genre as Genre }]));
+  const loans = new Map<number, Loan>();
   let nextId = Math.max(...books.keys()) + 1;
+  let nextLoanId = 1;
   return {
     authors,
     books,
+    loans,
     nextBookId: () => nextId++,
+    nextLoanId: () => nextLoanId++,
   };
 }
 
 type Store = ReturnType<typeof createStore>;
 
-const notFound = (what: string): MockResponse => ({ status: 404, body: { detail: `${what} не найден${what === 'Книга' ? 'а' : ''}` } });
+const notFound = (what: string): MockResponse => ({
+  status: 404,
+  body: { detail: `${what} не найден${what === 'Книга' || what === 'Выдача' ? 'а' : ''}` },
+});
 
 const invalid = (issues: ValidationIssue[]): MockResponse => ({ status: 422, body: { detail: issues } });
 
@@ -126,6 +147,35 @@ function validateBook(store: Store, data: Record<string, unknown>, partial: bool
     add('copies_available', 'Доступных экземпляров не может быть больше, чем всего');
   }
   return issues;
+}
+
+const isDate = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+
+function validateLoan(store: Store, data: Record<string, unknown>): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const add = (field: string, msg: string, type = 'value_error') => {
+    issues.push({ type, loc: ['body', field], msg });
+  };
+  for (const field of LOAN_FIELDS) if (!(field in data)) add(field, 'Обязательное поле', 'missing');
+  const { book_id: bookId, reader_name: name, reader_email: email, ticket_number: ticket, issued_at: issued, due_date: due } = data;
+  if ('book_id' in data && (!isInt(bookId) || !store.books.has(bookId))) add('book_id', 'Книга не найдена');
+  if ('reader_name' in data && (typeof name !== 'string' || name.trim().length < 2 || name.length > 80)) add('reader_name', 'Имя: от 2 до 80 символов');
+  if ('reader_email' in data && (typeof email !== 'string' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) add('reader_email', 'Некорректный e-mail');
+  if ('ticket_number' in data && (!isInt(ticket) || ticket < 1)) add('ticket_number', 'Номер билета — положительное целое число');
+  if ('issued_at' in data && !isDate(issued)) add('issued_at', 'Дата в формате ГГГГ-ММ-ДД');
+  if ('due_date' in data && !isDate(due)) add('due_date', 'Дата в формате ГГГГ-ММ-ДД');
+  if (isDate(issued) && isDate(due)) {
+    const days = (Date.parse(due) - Date.parse(issued)) / DAY_MS;
+    if (days <= 0) add('due_date', 'Дата возврата должна быть позже даты выдачи');
+    else if (days > MAX_LOAN_DAYS) add('due_date', `Срок выдачи не может превышать ${MAX_LOAN_DAYS} дней`);
+  }
+  return issues;
+}
+
+function loanRead(store: Store, loan: Loan) {
+  const book = store.books.get(loan.book_id);
+  return { ...loan, book: { id: loan.book_id, title: book?.title ?? '' } };
 }
 
 function intParam(params: URLSearchParams, name: string, fallback: number, min: number, max: number, issues: ValidationIssue[]) {
@@ -228,6 +278,27 @@ export function handle(store: Store, method: string, rawUrl: string, body: unkno
       const updated: Book = { ...book, ...patch, id };
       store.books.set(id, updated);
       return { status: 200, body: toRead(store, updated) };
+    }
+  }
+
+  if (resource === 'loans') {
+    if (rawId === undefined && method === 'POST') {
+      if (!isRecord(body)) return invalid([{ type: 'model_type', loc: ['body'], msg: 'Ожидается объект' }]);
+      const issues = validateLoan(store, body);
+      if (issues.length > 0) return invalid(issues);
+      const data = body as unknown as Omit<Loan, 'id'>;
+      const book = store.books.get(data.book_id);
+      if (!book || book.copies_available < 1) {
+        return { status: 409, body: { detail: 'Свободных экземпляров этой книги нет' } };
+      }
+      store.books.set(book.id, { ...book, copies_available: book.copies_available - 1 });
+      const loan: Loan = { ...data, reader_name: data.reader_name.trim(), id: store.nextLoanId() };
+      store.loans.set(loan.id, loan);
+      return { status: 201, body: loanRead(store, loan) };
+    }
+    if (id !== undefined && method === 'GET') {
+      const loan = store.loans.get(id);
+      return loan ? { status: 200, body: loanRead(store, loan) } : notFound('Выдача');
     }
   }
 

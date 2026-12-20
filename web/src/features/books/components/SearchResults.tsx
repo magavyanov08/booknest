@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { ErrorInfo } from '../../../shared/api/client';
 import { describeError } from '../../../shared/lib/errors';
 import { pluralBooks } from '../../../shared/lib/format';
@@ -18,14 +17,13 @@ interface SearchResultsProps {
   online: boolean;
   isWished: (id: number) => boolean;
   onToggleWish: (book: Book) => void;
-  renderTitle: (book: Book) => ReactNode;
   onPageChange: (page: number) => void;
   onRetry: () => void;
   onReset: () => void;
 }
 
 export function SearchResults(props: SearchResultsProps) {
-  const { data, isLoading, error, online, isWished, onToggleWish, renderTitle, onPageChange, onRetry, onReset } = props;
+  const { data, isLoading, error, online, isWished, onToggleWish, onPageChange, onRetry, onReset } = props;
   const heading = isLoading ? 'Загрузка…' : data ? `Найдено: ${pluralBooks(data.total)}` : 'Результаты';
 
   return (
@@ -64,7 +62,7 @@ export function SearchResults(props: SearchResultsProps) {
 
       {data && data.items.length > 0 && (
         <div className="state">
-          <BookList books={data.items} isWished={isWished} onToggleWish={onToggleWish} renderTitle={renderTitle} />
+          <BookList books={data.items} isWished={isWished} onToggleWish={onToggleWish} />
           <Pagination page={data.page} totalPages={totalPages(data.total, data.size)} onChange={onPageChange} />
         </div>
       )}

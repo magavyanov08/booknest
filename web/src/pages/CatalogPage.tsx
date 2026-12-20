@@ -1,18 +1,18 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FiltersPanel } from '../features/books/components/FiltersPanel';
 import { SearchResults } from '../features/books/components/SearchResults';
 import { useBooks } from '../features/books/hooks/useBooks';
 import { INITIAL_QUERY, paramsToQuery, queryToParams, SEARCH_DELAY_MS } from '../features/books/lib';
 import type { Book, BookQuery } from '../features/books/types';
-import { useWishlist } from '../features/wishlist/store';
+import { toggleWish, useWishlist } from '../features/wishlist/store';
 import { useDebounce } from '../shared/hooks/useDebounce';
-import { useOnline } from '../shared/hooks/useOnline';
+import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = useMemo(() => paramsToQuery(searchParams), [searchParams]);
-  const online = useOnline();
+  const online = useOnlineStatus();
   const wishlist = useWishlist();
 
   const debouncedQ = useDebounce(query.q, SEARCH_DELAY_MS);
@@ -31,9 +31,9 @@ export function CatalogPage() {
     navigateTo(INITIAL_QUERY, false);
   };
 
-  const toggleWish = (book: Book) => {
-    wishlist.toggle({ id: book.id, title: book.title, author: book.author.name });
-  };
+  const onToggleWish = useCallback((book: Book) => {
+    toggleWish({ id: book.id, title: book.title, author: book.author.name });
+  }, []);
 
   return (
     <main className="page__main catalog" id="content">
@@ -49,8 +49,7 @@ export function CatalogPage() {
         {...books}
         online={online}
         isWished={wishlist.has}
-        onToggleWish={toggleWish}
-        renderTitle={(book) => <Link to={`/books/${book.id}`}>{book.title}</Link>}
+        onToggleWish={onToggleWish}
         onPageChange={(page) => {
           change({ page });
         }}

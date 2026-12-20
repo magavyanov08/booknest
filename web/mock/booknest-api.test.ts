@@ -45,4 +45,15 @@ describe('заглушка BookNest API', () => {
   it('имитирует сбой сервера', () => {
     expect(handle(createStore(), 'GET', '/api/broken/books', undefined).status).toBe(500);
   });
+
+  it('оформляет выдачу: 201, 409 без свободных экземпляров, 422 на сроке', () => {
+    const store = createStore();
+    const loan = { book_id: 10, reader_name: 'Мадияр', reader_email: 'm@example.com', ticket_number: 7, issued_at: '2026-12-01', due_date: '2026-12-20' };
+    expect(handle(store, 'POST', '/api/v1/loans', loan).status).toBe(201);
+    expect(handle(store, 'POST', '/api/v1/loans', { ...loan, book_id: 2 }).status).toBe(409);
+    const tooLong = handle(store, 'POST', '/api/v1/loans', { ...loan, due_date: '2027-03-01' });
+    expect(tooLong.status).toBe(422);
+    expect(JSON.stringify(tooLong.body)).toContain('due_date');
+    expect(handle(store, 'GET', '/api/v1/loans/1', undefined).status).toBe(200);
+  });
 });
