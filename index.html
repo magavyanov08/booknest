@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог книг — BookNest</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Каталог книжного клуба университета BookNest: поиск книг по названию и автору, фильтр по жанру и наличию свободных экземпляров.">
+</head>
+<body>
+  <header>
+    <p><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav aria-label="Основная навигация">
+      <ul>
+        <li><a href="index.html" aria-current="page">Каталог</a></li>
+        <li><a href="book.html">Книга недели</a></li>
+        <li><a href="loan.html">Оформить выдачу</a></li>
+        <li><a href="profile.html">Мой профиль</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Каталог книг</h1>
+
+    <aside aria-labelledby="filters-title">
+      <form action="index.html" method="get" role="search" aria-labelledby="filters-title">
+        <h2 id="filters-title">Фильтры</h2>
+
+        <p>
+          <label for="q">Название или автор</label>
+          <input type="search" id="q" name="q" maxlength="100" placeholder="Например, Булгаков">
+        </p>
+
+        <p>
+          <label for="genre">Жанр</label>
+          <select id="genre" name="genre">
+            <option value="">Все жанры</option>
+            <option value="classic">Классика</option>
+            <option value="sci-fi">Научная фантастика</option>
+            <option value="fantasy">Фэнтези</option>
+            <option value="dystopia">Антиутопия</option>
+          </select>
+        </p>
+
+        <p>
+          <label for="sort">Сортировка</label>
+          <select id="sort" name="sort">
+            <option value="title">По названию</option>
+            <option value="year-desc">Сначала новые</option>
+            <option value="year-asc">Сначала старые</option>
+            <option value="rating">По рейтингу</option>
+          </select>
+        </p>
+
+        <p>
+          <input type="checkbox" id="available" name="available" value="1">
+          <label for="available">Только доступные для выдачи</label>
+        </p>
+
+        <p>
+          <button type="submit">Показать</button>
+          <button type="reset">Сбросить</button>
+        </p>
+      </form>
+    </aside>
+
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Найдено книг: <output>6</output></h2>
+
+      <ul>
+        <li>
+          <article>
+            <figure>
+              <img src="assets/covers/master.svg" alt="Обложка книги «Мастер и Маргарита»" width="240" height="360">
+            </figure>
+            <h3><a href="book.html">Мастер и Маргарита</a></h3>
+            <p>Михаил Булгаков, <time datetime="1967">1967</time></p>
+            <dl>
+              <dt>Жанр</dt><dd>Классика</dd>
+              <dt>Свободно</dt><dd>2 из 3 экземпляров</dd>
+            </dl>
+            <p><a href="loan.html?book=master">Взять почитать</a></p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <figure>
+              <img src="assets/covers/1984.svg" alt="Обложка книги «1984»" width="240" height="360">
+            </figure>
+            <h3><a href="book.html">1984</a></h3>
+            <p>Джордж Оруэлл, <time datetime="1949">1949</time></p>
+            <dl>
+              <dt>Жанр</dt><dd>Антиутопия</dd>
+              <dt>Свободно</dt><dd>1 из 2 экземпляров</dd>
+            </dl>
+            <p><a href="loan.html?book=1984">Взять почитать</a></p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <figure>
+              <img src="assets/covers/prestuplenie.svg" alt="Обложка книги «Преступление и наказание»" width="240" height="360">
+            </figure>
+            <h3><a href="book.html">Преступление и наказание</a></h3>
+            <p>Фёдор Достоевский, <time datetime="1866">1866</time></p>
+            <dl>
+              <dt>Жанр</dt><dd>Классика</dd>
+              <dt>Свободно</dt><dd>Нет свободных экземпляров</dd>
+            </dl>
+            <p><a href="loan.html?book=prestuplenie">Встать в очередь</a></p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <figure>
+              <img src="assets/covers/dune.svg" alt="Обложка книги «Дюна»" width="240" height="360">
+            </figure>
+            <h3><a href="book.html">Дюна</a></h3>
+            <p>Фрэнк Герберт, <time datetime="1965">1965</time></p>
+            <dl>
+              <dt>Жанр</dt><dd>Научная фантастика</dd>
+              <dt>Свободно</dt><dd>3 из 4 экземпляров</dd>
+            </dl>
+            <p><a href="loan.html?book=dune">Взять почитать</a></p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <figure>
+              <img src="assets/covers/solaris.svg" alt="Обложка книги «Солярис»" width="240" height="360">
+            </figure>
+            <h3><a href="book.html">Солярис</a></h3>
+            <p>Станислав Лем, <time datetime="1961">1961</time></p>
+            <dl>
+              <dt>Жанр</dt><dd>Научная фантастика</dd>
+              <dt>Свободно</dt><dd>1 из 1 экземпляра</dd>
+            </dl>
+            <p><a href="loan.html?book=solaris">Взять почитать</a></p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <figure>
+              <img src="assets/covers/hobbit.svg" alt="Обложка книги «Хоббит, или Туда и обратно»" width="240" height="360">
+            </figure>
+            <h3><a href="book.html">Хоббит, или Туда и обратно</a></h3>
+            <p>Джон Р. Р. Толкин, <time datetime="1937">1937</time></p>
+            <dl>
+              <dt>Жанр</dt><dd>Фэнтези</dd>
+              <dt>Свободно</dt><dd>2 из 2 экземпляров</dd>
+            </dl>
+            <p><a href="loan.html?book=hobbit">Взять почитать</a></p>
+          </article>
+        </li>
+      </ul>
+
+      <nav aria-label="Страницы каталога">
+        <ul>
+          <li><a href="index.html?page=1" aria-current="page">1</a></li>
+          <li><a href="index.html?page=2">2</a></li>
+          <li><a href="index.html?page=3">3</a></li>
+        </ul>
+      </nav>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
+    <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
+  </footer>
+</body>
+</html>

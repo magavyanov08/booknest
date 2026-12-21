@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мастер и Маргарита — BookNest</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="«Мастер и Маргарита» Михаила Булгакова в каталоге BookNest: характеристики издания, наличие экземпляров, отзывы читателей клуба.">
+</head>
+<body>
+  <header>
+    <p><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav aria-label="Основная навигация">
+      <ul>
+        <li><a href="index.html">Каталог</a></li>
+        <li><a href="book.html" aria-current="page">Книга недели</a></li>
+        <li><a href="loan.html">Оформить выдачу</a></li>
+        <li><a href="profile.html">Мой профиль</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <nav aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="index.html">Каталог</a></li>
+      <li><a href="index.html?genre=classic">Классика</a></li>
+      <li><a href="book.html" aria-current="page">Мастер и Маргарита</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article itemscope itemtype="https://schema.org/Book">
+      <header>
+        <h1 itemprop="name">Мастер и Маргарита</h1>
+        <p>Автор: <span itemprop="author">Михаил Булгаков</span></p>
+      </header>
+
+      <figure>
+        <img src="assets/covers/master.svg" alt="Обложка: тёмно-бордовый фон, название книги в рамке" width="240" height="360" itemprop="image">
+        <figcaption>Издание «Азбука», <time datetime="2023">2023</time></figcaption>
+      </figure>
+
+      <section aria-labelledby="specs-title">
+        <h2 id="specs-title">Характеристики</h2>
+        <dl>
+          <dt>Год написания</dt>
+          <dd><time datetime="1940">1928–1940</time></dd>
+          <dt>Первая публикация</dt>
+          <dd><time datetime="1967">1967</time></dd>
+          <dt>Жанр</dt>
+          <dd itemprop="genre">Классика, роман</dd>
+          <dt>Страниц</dt>
+          <dd itemprop="numberOfPages">480</dd>
+          <dt>ISBN</dt>
+          <dd itemprop="isbn">978-5-389-01686-6</dd>
+          <dt>Экземпляров в клубе</dt>
+          <dd>3, из них свободно 2</dd>
+        </dl>
+        <p><a href="loan.html?book=master">Оформить выдачу этой книги</a></p>
+      </section>
+
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">О книге</h2>
+        <p itemprop="description">Роман о визите дьявола в Москву 1930-х годов, переплетённый с историей Понтия Пилата и любовью Мастера и Маргариты. Одна из самых обсуждаемых книг клуба: в прошлом семестре её брали 14 раз.</p>
+      </section>
+
+      <section aria-labelledby="reviews-title">
+        <h2 id="reviews-title">Отзывы читателей</h2>
+
+        <article>
+          <h3>Перечитываю каждый год</h3>
+          <p>Анна К., <time datetime="2026-10-14">14 октября 2026</time>. Оценка: <data value="5">5 из 5</data></p>
+          <p>Каждый раз нахожу новые слои — особенно в главах о Пилате.</p>
+        </article>
+
+        <article>
+          <h3>Сложно начать, невозможно бросить</h3>
+          <p>Тимур С., <time datetime="2026-11-02">2 ноября 2026</time>. Оценка: <data value="4">4 из 5</data></p>
+          <p>Первые главы шли тяжело, а потом прочитал за два вечера.</p>
+        </article>
+
+        <form action="book.html" method="post" aria-labelledby="new-review-title">
+          <h3 id="new-review-title">Оставить отзыв</h3>
+          <p>
+            <label for="review-title">Заголовок</label>
+            <input type="text" id="review-title" name="title" required minlength="3" maxlength="80">
+          </p>
+          <p>
+            <label for="review-rating">Оценка</label>
+            <select id="review-rating" name="rating" required>
+              <option value="">Выберите оценку</option>
+              <option value="5">5 — отлично</option>
+              <option value="4">4 — хорошо</option>
+              <option value="3">3 — нормально</option>
+              <option value="2">2 — слабо</option>
+              <option value="1">1 — плохо</option>
+            </select>
+          </p>
+          <p>
+            <label for="review-text">Текст отзыва</label>
+            <textarea id="review-text" name="text" rows="5" required minlength="20" maxlength="2000"></textarea>
+          </p>
+          <p><button type="submit">Опубликовать отзыв</button></p>
+        </form>
+      </section>
+    </article>
+
+    <aside aria-labelledby="similar-title">
+      <h2 id="similar-title">Похожие книги</h2>
+      <ul>
+        <li>
+          <a href="book.html">
+            <img src="assets/covers/idiot.svg" alt="" width="80" height="120">
+            Идиот — Фёдор Достоевский
+          </a>
+        </li>
+        <li>
+          <a href="book.html">
+            <img src="assets/covers/fahrenheit.svg" alt="" width="80" height="120">
+            451° по Фаренгейту — Рэй Брэдбери
+          </a>
+        </li>
+        <li>
+          <a href="book.html">
+            <img src="assets/covers/prestuplenie.svg" alt="" width="80" height="120">
+            Преступление и наказание — Фёдор Достоевский
+          </a>
+        </li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer>
+    <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
+    <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
+  </footer>
+</body>
+</html>

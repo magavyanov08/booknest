@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Профиль читателя — BookNest</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Профиль читателя книжного клуба BookNest: текущие книги, список «Хочу прочитать» и история выдач.">
+</head>
+<body>
+  <header>
+    <p><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav aria-label="Основная навигация">
+      <ul>
+        <li><a href="index.html">Каталог</a></li>
+        <li><a href="book.html">Книга недели</a></li>
+        <li><a href="loan.html">Оформить выдачу</a></li>
+        <li><a href="profile.html" aria-current="page">Мой профиль</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Профиль читателя</h1>
+
+    <section aria-labelledby="info-title">
+      <h2 id="info-title">Данные</h2>
+      <dl>
+        <dt>Имя</dt><dd>Анна Ким</dd>
+        <dt>Студенческий билет</dt><dd>20230417</dd>
+        <dt>В клубе с</dt><dd><time datetime="2025-09-05">5 сентября 2025</time></dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">История выдач</h2>
+      <table>
+        <caption>Книги, взятые за последний год</caption>
+        <thead>
+          <tr>
+            <th scope="col">Книга</th>
+            <th scope="col">Выдана</th>
+            <th scope="col">Вернуть до</th>
+            <th scope="col">Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="book.html">Мастер и Маргарита</a></th>
+            <td><time datetime="2026-12-01">01.12.2026</time></td>
+            <td><time datetime="2026-12-29">29.12.2026</time></td>
+            <td>На руках</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="book.html">Дюна</a></th>
+            <td><time datetime="2026-10-10">10.10.2026</time></td>
+            <td><time datetime="2026-10-31">31.10.2026</time></td>
+            <td>Возвращена</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="book.html">1984</a></th>
+            <td><time datetime="2026-09-15">15.09.2026</time></td>
+            <td><time datetime="2026-09-29">29.09.2026</time></td>
+            <td>Возвращена с опозданием</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
+    <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
+  </footer>
+</body>
+</html>

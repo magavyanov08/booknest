@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оформление выдачи — BookNest</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Форма оформления выдачи книги в книжном клубе BookNest: данные читателя, выбор книги и срока возврата.">
+</head>
+<body>
+  <header>
+    <p><a href="index.html">BookNest</a> — книжный клуб университета</p>
+    <nav aria-label="Основная навигация">
+      <ul>
+        <li><a href="index.html">Каталог</a></li>
+        <li><a href="book.html">Книга недели</a></li>
+        <li><a href="loan.html" aria-current="page">Оформить выдачу</a></li>
+        <li><a href="profile.html">Мой профиль</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Оформление выдачи книги</h1>
+    <p>Поля, отмеченные звёздочкой (*), обязательны. Книгу можно взять на срок до 30 дней.</p>
+
+    <form action="loan.html" method="post">
+      <fieldset>
+        <legend>Читатель</legend>
+        <p>
+          <label for="full-name">Фамилия и имя *</label>
+          <input type="text" id="full-name" name="full_name" autocomplete="name" required minlength="3" maxlength="100">
+        </p>
+        <p>
+          <label for="student-id">Номер студенческого билета *</label>
+          <input type="text" id="student-id" name="student_id" required pattern="[0-9]{8}" inputmode="numeric" aria-describedby="student-id-hint">
+          <small id="student-id-hint">8 цифр, без пробелов</small>
+        </p>
+        <p>
+          <label for="email">Электронная почта *</label>
+          <input type="email" id="email" name="email" autocomplete="email" required maxlength="120">
+        </p>
+        <p>
+          <label for="phone">Телефон</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" pattern="\+?[0-9 ()\-]{10,18}" aria-describedby="phone-hint">
+          <small id="phone-hint">Например, +7 701 123 45 67</small>
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Книга и срок</legend>
+        <p>
+          <label for="book">Книга *</label>
+          <select id="book" name="book" required>
+            <option value="">Выберите книгу</option>
+            <option value="master">Мастер и Маргарита — Михаил Булгаков</option>
+            <option value="1984">1984 — Джордж Оруэлл</option>
+            <option value="dune">Дюна — Фрэнк Герберт</option>
+            <option value="solaris">Солярис — Станислав Лем</option>
+            <option value="hobbit">Хоббит — Джон Р. Р. Толкин</option>
+          </select>
+        </p>
+        <p>
+          <label for="start-date">Дата выдачи *</label>
+          <input type="date" id="start-date" name="start_date" required min="2026-01-01" max="2027-12-31">
+        </p>
+        <p>
+          <label for="days">Срок, дней *</label>
+          <input type="number" id="days" name="days" required min="1" max="30" step="1" value="14">
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Способ получения *</legend>
+        <p>
+          <input type="radio" id="pickup-library" name="pickup" value="library" required checked>
+          <label for="pickup-library">Забрать в библиотеке клуба</label>
+        </p>
+        <p>
+          <input type="radio" id="pickup-meeting" name="pickup" value="meeting">
+          <label for="pickup-meeting">Получить на ближайшей встрече клуба</label>
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Дополнительно</legend>
+        <p>
+          <label for="comment">Комментарий для библиотекаря</label>
+          <textarea id="comment" name="comment" rows="4" maxlength="500"></textarea>
+        </p>
+        <p>
+          <input type="checkbox" id="rules" name="rules" value="accepted" required>
+          <label for="rules">Я ознакомлен с правилами клуба и обязуюсь вернуть книгу в срок *</label>
+        </p>
+      </fieldset>
+
+      <p>
+        <button type="submit">Оформить выдачу</button>
+        <button type="reset">Очистить форму</button>
+      </p>
+    </form>
+  </main>
+
+  <footer>
+    <p>© <time datetime="2026">2026</time> BookNest. Учебный проект по дисциплине «Современные веб-технологии».</p>
+    <address>Библиотека клуба: корпус Б, ауд. 214, <a href="mailto:club@booknest.example">club@booknest.example</a></address>
+  </footer>
+</body>
+</html>
