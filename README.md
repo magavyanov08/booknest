@@ -121,7 +121,7 @@ cd web && npm run lint && npm run typecheck && npx vitest run
 | 9 | Аутентификация и авторизация | `lab-9/auth` | [#18](https://github.com/magavyanov08/booknest/pull/18) |
 | 10 | Full-stack интеграция и тесты | `lab-10/integration` | [#19](https://github.com/magavyanov08/booknest/pull/19) |
 | 11 | Docker Compose и CI | `lab-11/docker` | [#20](https://github.com/magavyanov08/booknest/pull/20) |
-| 12 | Развёртывание | `lab-12/deploy` | [#21](https://github.com/magavyanov08/booknest/pull/21) |
+| 12 | Развёртывание (не выполнено: нет доступа к серверу) | `lab-12/deploy` | [#21](https://github.com/magavyanov08/booknest/pull/21) |
 
 ## Лабораторная работа 1 — Семантический интерфейс (HTML5)
 
@@ -537,3 +537,16 @@ web/src/
 |---|---|
 | `docker compose ps` ![](docs/lab11/01-compose-ps.png) | Данные после перезапуска ![](docs/lab11/04b-data-after.png) |
 
+
+## Лабораторная работа 12 — Развёртывание
+
+Ветка `lab-12/deploy`, PR [#21](https://github.com/magavyanov08/booknest/pull/21), инструкция — [`docs/deployment.md`](docs/deployment.md).
+
+**Статус:** развёртывание не выполнено — нет доступа к серверу (VPS). Подготовлено всё, что не требует сервера: конфигурация Nginx с HTTPS, скрипты резервного копирования и восстановления, создание учётных записей и runbook.
+
+**Что сделано:**
+
+- Runbook: подготовка сервера (вход по SSH-ключу, запрет входа root по паролю, firewall 22/80/443, Docker), переменные окружения, первый запуск, сертификат certbot, обновление, резервное копирование и восстановление, журналы, «первые три команды, если приложение недоступно».
+- `deploy/nginx/booknest.conf` — сайт Nginx на сервере: перенаправление HTTP → HTTPS, сертификат Let's Encrypt, проксирование на контейнер `web` (`127.0.0.1:8080`).
+- `deploy/backup.sh` — ежедневный `pg_dump` с хранением 14 дней; `deploy/restore-check.sh` — восстановление в отдельную базу и сверка числа строк.
+- Команда `create-demo-users` и `deploy/create-users.sh` — учётные записи читателя и библиотекаря для проверяющего; пароли задаются переменными окружения на сервере.
