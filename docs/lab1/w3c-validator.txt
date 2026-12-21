@@ -1,1 +1,9 @@
+Nu Html Checker (vnu) 26.12.17, ввод текста, 21.12.2026
+
+index.html    — Document checking completed. No errors or warnings to show.
+book.html     — Document checking completed. No errors or warnings to show.
+loan.html     — Document checking completed. No errors or warnings to show.
+profile.html  — Document checking completed. No errors or warnings to show.
+
 Ошибок: 0
+Предупреждений: 0
