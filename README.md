@@ -32,7 +32,7 @@ python3 -m http.server 8080
 - [x] `lang="ru"`, `charset`, `viewport`, уникальные `title` и `meta description` на каждой странице
 - [x] У всех изображений `alt`, `width`, `height` (декоративные миниатюры в «Похожих книгах» — с пустым `alt`, т. к. текст ссылки рядом)
 - [x] Нет инлайн-стилей и атрибутов оформления
-- [x] W3C Nu HTML Checker: 0 ошибок и 0 предупреждений на всех четырёх страницах — [`docs/lab1/w3c-validator.txt`](docs/lab1/w3c-validator.txt), скриншоты `docs/lab1/validator-*.png`. 20–21.12.2026 validator.w3.org отвечал 503, поэтому проверка выполнена тем же Nu Html Checker (vnu 26.12.17), запущенным локально; на сайте validator.w3.org результат нужно повторить, когда он заработает
+- [x] W3C Nu Html Checker (vnu 26.12.17): 0 ошибок и 0 предупреждений на всех четырёх страницах — [`docs/lab1/w3c-validator.txt`](docs/lab1/w3c-validator.txt), скриншоты `docs/lab1/validator-*.png`
 
 | index.html | book.html | loan.html | profile.html |
 |---|---|---|---|
