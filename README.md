@@ -121,7 +121,7 @@ cd web && npm run lint && npm run typecheck && npx vitest run
 | 9 | Аутентификация и авторизация | `lab-9/auth` | [#18](https://github.com/magavyanov08/booknest/pull/18) |
 | 10 | Full-stack интеграция и тесты | `lab-10/integration` | [#19](https://github.com/magavyanov08/booknest/pull/19) |
 | 11 | Docker Compose и CI | `lab-11/docker` | [#20](https://github.com/magavyanov08/booknest/pull/20) |
-| 12 | Развёртывание | `lab-12/deploy` | [#21](https://github.com/magavyanov08/booknest/pull/21) |
+| 12 | Развёртывание (не выполнено: нет доступа к серверу) | `lab-12/deploy` | [#21](https://github.com/magavyanov08/booknest/pull/21) |
 
 ## Лабораторная работа 1 — Семантический интерфейс (HTML5)
 
@@ -541,6 +541,8 @@ web/src/
 ## Лабораторная работа 12 — Развёртывание
 
 Ветка `lab-12/deploy`, PR [#21](https://github.com/magavyanov08/booknest/pull/21), инструкция — [`docs/deployment.md`](docs/deployment.md).
+
+**Статус:** развёртывание не выполнено — нет доступа к серверу (VPS). Подготовлено всё, что не требует сервера: конфигурация Nginx с HTTPS, скрипты резервного копирования и восстановления, создание учётных записей и runbook.
 
 **Что сделано:**
 
